@@ -60,7 +60,7 @@ final class TimeEntry extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries
      *
-     * @param int $id the time entry id
+     * @param int|numeric-string $id the time entry id
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -118,8 +118,8 @@ final class TimeEntry extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries
      *
-     * @param int          $id
-     * @param array<mixed> $params
+     * @param int|numeric-string $id
+     * @param array<mixed>       $params
      */
     public function update($id, array $params): string
     {
@@ -146,7 +146,7 @@ final class TimeEntry extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries
      *
-     * @param int $id id of the time entry
+     * @param int|numeric-string $id id of the time entry
      *
      * @return string empty string on success
      */

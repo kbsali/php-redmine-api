@@ -328,7 +328,7 @@ final class Project extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Projects
      *
-     * @param int $id id of the project
+     * @param int|string $id id or identifier of the project
      *
      * @return string empty string on success
      */

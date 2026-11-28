@@ -113,7 +113,7 @@ final class Version extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Versions#GET-2
      *
-     * @param int $id the version id
+     * @param int|numeric-string $id the version id
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -173,8 +173,8 @@ final class Version extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Versions#PUT
      *
-     * @param int          $id the version id
-     * @param array<mixed> $params
+     * @param int|numeric-string $id     the version id
+     * @param array<mixed>       $params
      */
     public function update($id, array $params): string
     {
@@ -238,7 +238,7 @@ final class Version extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Versions#DELETE
      *
-     * @param int $id id of the version
+     * @param int|numeric-string $id id of the version
      *
      * @return string empty string on success
      */

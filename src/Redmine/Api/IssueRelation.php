@@ -60,7 +60,7 @@ final class IssueRelation extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#GET-2
      *
-     * @param int $id the relation id
+     * @param int|numeric-string $id the relation id
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -87,7 +87,7 @@ final class IssueRelation extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#DELETE
      *
-     * @param int $id the relation id
+     * @param int|numeric-string $id the relation id
      *
      * @return string empty string on success
      */
@@ -115,8 +115,8 @@ final class IssueRelation extends AbstractApi
      *   (in: "relates", "duplicates", "duplicated", "blocks", "blocked", "precedes", "follows", "copied_to", "copied_from")
      * - delay (optional): the delay for a "precedes" or "follows" relation
      *
-     * @param int          $issueId the ID of the issue we are creating the relation on
-     * @param array<mixed> $params  the new issue relation data
+     * @param int|numeric-string $issueId the ID of the issue we are creating the relation on
+     * @param array<mixed>       $params  the new issue relation data
      *
      * @throws MissingParameterException Missing mandatory parameters
      *

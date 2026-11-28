@@ -14,6 +14,9 @@ use Redmine\Tests\Fixtures\AssertingHttpClient;
 #[CoversClass(Attachment::class)]
 final class DownloadTest extends TestCase
 {
+    /**
+     * @param int|numeric-string $id
+     */
     #[DataProvider('getDownloadData')]
     public function testDownloadReturnsCorrectResponse(int|string $id, string $expectedPath, int $responseCode, string $response, string $expectedReturn): void
     {

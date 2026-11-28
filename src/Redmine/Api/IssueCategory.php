@@ -115,7 +115,7 @@ final class IssueCategory extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueCategories#GET-2
      *
-     * @param int $id the issue category id
+     * @param int|numeric-string $id the issue category id
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -173,8 +173,8 @@ final class IssueCategory extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueCategories#PUT
      *
-     * @param int          $id     the issue category id
-     * @param array<mixed> $params
+     * @param int|numeric-string $id     the issue category id
+     * @param array<mixed>       $params
      */
     public function update($id, array $params): string
     {
@@ -200,8 +200,8 @@ final class IssueCategory extends AbstractApi
      * available $params :
      * - reassign_to_id : when there are issues assigned to the category you are deleting, this parameter lets you reassign these issues to the category with this id
      *
-     * @param int          $id     id of the category
-     * @param array<mixed> $params extra GET parameters
+     * @param int|numeric-string $id     id of the category
+     * @param array<mixed>       $params extra GET parameters
      *
      * @return string empty string on success
      */

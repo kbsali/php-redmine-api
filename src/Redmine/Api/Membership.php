@@ -105,8 +105,8 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
      *
-     * @param int          $id     id of the membership
-     * @param array<mixed> $params the new membership data
+     * @param int|numeric-string $id     id of the membership
+     * @param array<mixed>       $params the new membership data
      *
      * @throws MissingParameterException Missing mandatory parameters
      */
@@ -136,7 +136,7 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#DELETE
      *
-     * @param int $id id of the membership
+     * @param int|numeric-string $id id of the membership
      *
      * @return string empty string on success
      */
@@ -159,7 +159,7 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#DELETE
      *
-     * @param int          $projectId id of project
+     * @param int|string   $projectId id or identifier of the project
      * @param int          $userId    id of user
      * @param array<mixed> $params    optional parameters to be passed to the api (offset, limit, ...)
      */

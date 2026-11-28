@@ -37,7 +37,7 @@ final class Attachment extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Attachments
      *
-     * @param int $id the attachment number
+     * @param int|numeric-string $id the attachment number
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -93,7 +93,7 @@ final class Attachment extends AbstractApi
     /**
      * Get attachment content as a binary file.
      *
-     * @param int $id the attachment number
+     * @param int|numeric-string $id the attachment number
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -144,7 +144,7 @@ final class Attachment extends AbstractApi
      *
      * @see https://www.redmine.org/projects/redmine/wiki/Rest_Attachments#DELETE
      *
-     * @param int $id id of the attachment
+     * @param int|numeric-string $id id of the attachment
      *
      * @return string empty string on success
      */
