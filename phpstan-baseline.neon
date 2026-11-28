@@ -43,19 +43,7 @@ parameters:
 			path: tests/Behat/Bootstrap/FeatureContext.php
 
 		-
-			message: '#^Parameter \#1 \$expected of static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Parameter \#1 \$prefix of static method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects non\-empty\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Behat/Bootstrap/FeatureContext.php
@@ -65,12 +53,6 @@ parameters:
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
 			path: tests/RedmineExtension/RedmineInstance.php
-
-		-
-			message: '#^Parameter \#1 \$exception of method PHPUnit\\Framework\\TestCase\:\:expectException\(\) expects class\-string\<Throwable\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/AbstractApiTest.php
 
 		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Attachment\:\:download\(\) expects int, int\|string given\.$#'
@@ -125,15 +107,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/Version/ShowTest.php
-
-		-
-			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Client/NativeCurlClientTest.php
-
-		-
-			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Client/Psr18ClientTest.php

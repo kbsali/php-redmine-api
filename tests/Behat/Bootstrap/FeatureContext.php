@@ -215,6 +215,10 @@ final class FeatureContext implements Context
     #[\Behat\Step\Then('the response has the content type :contentType')]
     public function theResponseHasTheContentType(string $contentType): void
     {
+        if ('' === $contentType) {
+            throw new InvalidArgumentException('The expected content type must not be empty.');
+        }
+
         TestCase::assertStringStartsWith(
             $contentType,
             $this->lastResponse->getContentType(),
@@ -267,6 +271,10 @@ final class FeatureContext implements Context
     #[\Behat\Step\Then('the returned data is an instance of :className')]
     public function theReturnedDataIsAnInstanceOf(string $className): void
     {
+        if (! class_exists($className) && ! interface_exists($className)) {
+            throw new InvalidArgumentException(sprintf('The class or interface "%s" does not exist.', $className));
+        }
+
         TestCase::assertInstanceOf($className, $this->getLastReturn());
     }
 
