@@ -19,36 +19,6 @@ parameters:
 			path: src/Redmine/Client/NativeCurlClient.php
 
 		-
-			message: '#^Parameter \#1 \$handle of function curl_errno expects CurlHandle, CurlHandle\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
-			message: '#^Parameter \#1 \$handle of function curl_error expects CurlHandle, CurlHandle\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
-			message: '#^Parameter \#1 \$handle of function curl_exec expects CurlHandle, CurlHandle\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
-			message: '#^Parameter \#1 \$handle of function curl_getinfo expects CurlHandle, CurlHandle\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
-			message: '#^Property Redmine\\Client\\NativeCurlClient\:\:\$lastResponseBody \(string\) does not accept string\|true\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
 			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
