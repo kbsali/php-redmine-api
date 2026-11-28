@@ -7,6 +7,7 @@ namespace Redmine\Tests\RedmineExtension;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PDO;
+use RuntimeException;
 use SQLite3;
 
 final readonly class RedmineInstance
@@ -167,6 +168,10 @@ final readonly class RedmineInstance
         $stmt = $pdo->prepare('SELECT * FROM users WHERE login = :login;');
         $stmt->execute([':login' => 'admin']);
         $adminUser = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (false === $adminUser) {
+            throw new RuntimeException('The admin user was not found in the Redmine database.');
+        }
 
         // Update admin user
         $stmt = $pdo->prepare('UPDATE users SET must_change_passwd = :must_change_passwd WHERE id = :id;');

@@ -6,6 +6,7 @@ namespace Redmine\Tests\Behat\Bootstrap;
 
 use Behat\Gherkin\Node\TableNode;
 use Redmine\Api\Attachment;
+use RuntimeException;
 
 trait AttachmentContextTrait
 {
@@ -19,13 +20,18 @@ trait AttachmentContextTrait
         }
 
         $filepath = str_replace('%tests_dir%', dirname(__FILE__, 3), $filepath);
+        $content = file_get_contents($filepath);
+
+        if (false === $content) {
+            throw new RuntimeException(sprintf('The file "%s" could not be read.', $filepath));
+        }
 
         /** @var Attachment */
         $api = $this->getNativeCurlClient()->getApi('attachment');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->upload(file_get_contents($filepath), $data),
+            fn() => $api->upload($content, $data),
         );
     }
 

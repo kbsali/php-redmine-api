@@ -392,7 +392,7 @@ final class FeatureContext implements Context
         $returnData = null;
 
         if ($lastReturn instanceof SimpleXMLElement) {
-            $returnData = json_decode(json_encode($lastReturn), true);
+            $returnData = json_decode(json_encode($lastReturn, JSON_THROW_ON_ERROR), true);
         } elseif (is_string($lastReturn)) {
             $returnData = json_decode($lastReturn, true);
         } elseif (is_array($lastReturn)) {

@@ -37,24 +37,6 @@ parameters:
 			path: src/Redmine/Serializer/XmlSerializer.php
 
 		-
-			message: '#^Parameter \#1 \$attachment of method Redmine\\Api\\Attachment\:\:upload\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Cannot access offset ''id'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/RedmineExtension/RedmineInstance.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Attachment\:\:download\(\) expects int, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
