@@ -126,6 +126,8 @@ final class XmlSerializer implements Stringable
 
         try {
             $this->deserialized = $this->createXmlElement((string) $rootElementName, $this->normalized[$rootElementName]);
+        } catch (SerializerException $e) {
+            throw $e;
         } catch (Exception $e) {
             $errors = [];
 
@@ -144,7 +146,7 @@ final class XmlSerializer implements Stringable
             libxml_use_internal_errors($prevSetting);
         }
 
-        $this->encoded = $this->deserialized->asXml();
+        $this->encoded = $this->deserialized->asXml() ?: throw new SerializerException('Could not encode the XML.');
     }
 
     /**
@@ -190,7 +192,8 @@ final class XmlSerializer implements Stringable
             foreach ($v as $upload) {
                 $upload_item = $uploadsItem->addChild('upload', '');
                 foreach ($upload as $upload_k => $upload_v) {
-                    $upload_item->addChild($upload_k, $upload_v);
+                    $name = $this->toElementName($upload_k);
+                    $upload_item->addChild($name, $this->toElementValue($name, $upload_v));
                 }
             }
         } elseif (isset($specialParams[$k]) && is_array($v)) {
@@ -200,14 +203,47 @@ final class XmlSerializer implements Stringable
                 $array->addChild($specialParams[$k], (string) $id);
             }
         } elseif (is_array($v)) {
-            $array = $xml->addChild($k, '');
+            $name = $this->toElementName($k);
+            $array = $xml->addChild($name, '');
             $array->addAttribute('type', 'array');
             foreach ($v as $id) {
-                $array->addChild($k, $id);
+                $array->addChild($name, $this->toElementValue($name, $id));
             }
         } else {
             $xml->$k = $v;
         }
+    }
+
+    /**
+     * @throws SerializerException if $name is an integer
+     */
+    private function toElementName(int|string $name): string
+    {
+        if (is_int($name)) {
+            throw new SerializerException(sprintf('Could not create XML from array: "%d" is not a valid element name.', $name));
+        }
+
+        return $name;
+    }
+
+    /**
+     * @throws SerializerException if $value is not a string, a number or null
+     */
+    private function toElementValue(string $name, mixed $value): ?string
+    {
+        if (is_int($value) || is_float($value)) {
+            return (string) $value;
+        }
+
+        if (null === $value || is_string($value)) {
+            return $value;
+        }
+
+        throw new SerializerException(sprintf(
+            'Could not create XML from array: the value of the element "%s" must be a string, a number or null, %s given.',
+            $name,
+            get_debug_type($value),
+        ));
     }
 
     /**
