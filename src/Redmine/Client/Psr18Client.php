@@ -144,13 +144,13 @@ final class Psr18Client implements Client, HttpClient
             $request = $request->withHeader('Content-Type', $contentType);
         } else {
             // guess Content-Type from path
-            $tmp = parse_url($this->url . $path);
+            $urlPath = (string) parse_url($this->url . $path, PHP_URL_PATH);
 
             if ($this->isUploadCall($path)) {
                 $request = $request->withHeader('Content-Type', 'application/octet-stream');
-            } elseif (str_ends_with($tmp['path'], 'json')) {
+            } elseif (str_ends_with($urlPath, 'json')) {
                 $request = $request->withHeader('Content-Type', 'application/json');
-            } elseif (str_ends_with($tmp['path'], 'xml')) {
+            } elseif (str_ends_with($urlPath, 'xml')) {
                 $request = $request->withHeader('Content-Type', 'text/xml');
             }
         }

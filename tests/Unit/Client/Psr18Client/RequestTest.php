@@ -184,5 +184,8 @@ final class RequestTest extends TestCase
         yield 'xml path' => ['/issues.xml', 'text/xml'];
         yield 'upload path' => ['/uploads.json', 'application/octet-stream'];
         yield 'other path' => ['/path', null];
+        yield 'empty path' => ['', null];
+        yield 'query without path' => ['?q=1', null];
+        yield 'unparsable url' => [':abc', null];
     }
 }

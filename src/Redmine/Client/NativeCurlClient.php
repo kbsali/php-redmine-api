@@ -322,13 +322,13 @@ final class NativeCurlClient implements Client, HttpClient
         if ($contentType !== '') {
             $httpHeaders[] = 'Content-Type: ' . $contentType;
         } else {
-            $tmp = parse_url($this->url . $path);
+            $urlPath = (string) parse_url($this->url . $path, PHP_URL_PATH);
 
             if ($this->isUploadCall($path)) {
                 $httpHeaders[] = 'Content-Type: application/octet-stream';
-            } elseif (str_ends_with($tmp['path'], 'json')) {
+            } elseif (str_ends_with($urlPath, 'json')) {
                 $httpHeaders[] = 'Content-Type: application/json';
-            } elseif (str_ends_with($tmp['path'], 'xml')) {
+            } elseif (str_ends_with($urlPath, 'xml')) {
                 $httpHeaders[] = 'Content-Type: text/xml';
             }
         }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/kbsali/php-redmine-api/compare/v3.0.0...v3.x)
 
+### Fixed
+
+- A request whose path has no path part, e.g. `?q=1`, no longer ends in a `TypeError` while the `Content-Type` is guessed, it is sent without a guessed `Content-Type`. This concerns `retrieveData()` of `Redmine\Api\AbstractApi` and requests without a content type sent with `NativeCurlClient` or `Psr18Client` (#581).
+
 ## [v3.0.0](https://github.com/kbsali/php-redmine-api/compare/v2.11.0...v3.0.0) - 2026-11-24
 
 ### Added

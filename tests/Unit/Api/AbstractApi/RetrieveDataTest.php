@@ -187,6 +187,9 @@ final class RetrieveDataTest extends TestCase
         yield 'JSON upload path' => ['/uploads.json', 'application/octet-stream'];
         yield 'XML upload path' => ['/uploads.xml', 'application/octet-stream'];
         yield 'other path' => ['/issues', ''];
+        yield 'query without path' => ['?q=1', ''];
+        yield 'network path without path' => ['//issues.json', ''];
+        yield 'unparsable path' => ['///issues.json', ''];
     }
 
     #[DataProvider('getNotConvertibleResponseData')]
