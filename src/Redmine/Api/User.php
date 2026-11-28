@@ -199,8 +199,8 @@ final class User extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Users#PUT
      *
-     * @param int          $id     the user id
-     * @param array<mixed> $params
+     * @param int|decimal-int-string|'current' $id     the user id
+     * @param array<mixed>                 $params
      */
     public function update($id, array $params): string
     {
@@ -227,7 +227,7 @@ final class User extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Users#DELETE
      *
-     * @param int $id id of the user
+     * @param int|decimal-int-string $id id of the user
      *
      * @return string empty string on success
      */

@@ -86,7 +86,7 @@ final class Role extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Roles#GET-2
      *
-     * @param int $id the role id
+     * @param int|decimal-int-string $id the role id
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *

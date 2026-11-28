@@ -14,6 +14,9 @@ use Redmine\Tests\Fixtures\AssertingHttpClient;
 #[CoversClass(Version::class)]
 final class RemoveTest extends TestCase
 {
+    /**
+     * @param int|decimal-int-string $id
+     */
     #[DataProvider('getRemoveData')]
     public function testRemoveReturnsCorrectResponse(int|string $id, string $expectedPath, int $responseCode, string $response): void
     {

@@ -177,7 +177,7 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#DELETE
      *
-     * @param int $id id of the group
+     * @param int|decimal-int-string $id id of the group
      *
      * @return string empty string on success
      */
@@ -200,8 +200,8 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#POST-2
      *
-     * @param int $id     id of the group
-     * @param int $userId id of the user
+     * @param int|decimal-int-string $id     id of the group
+     * @param int|decimal-int-string $userId id of the user
      */
     public function addUser($id, $userId): string|\SimpleXMLElement
     {
@@ -227,8 +227,8 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#DELETE-2
      *
-     * @param int $id     id of the group
-     * @param int $userId id of the user
+     * @param int|decimal-int-string $id     id of the group
+     * @param int|decimal-int-string $userId id of the user
      *
      * @return string empty string on success
      */

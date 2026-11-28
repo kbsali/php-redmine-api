@@ -85,8 +85,8 @@ final class Issue extends AbstractApi
      * available $params :
      * include: fetch associated data (optional). Possible values: children, attachments, relations, changesets and journals
      *
-     * @param int          $id     the issue id
-     * @param array<mixed> $params extra associated data
+     * @param int|decimal-int-string $id     the issue id
+     * @param array<mixed>       $params extra associated data
      *
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -151,8 +151,8 @@ final class Issue extends AbstractApi
      * An empty string also unassigns the version. Redmine ignores an empty `assigned_to_id` in XML requests,
      * so an empty string also unassigns the user.
      *
-     * @param int          $id     the issue number
-     * @param array<mixed> $params
+     * @param int|decimal-int-string $id     the issue number
+     * @param array<mixed>       $params
      */
     public function update($id, array $params): string
     {
@@ -199,8 +199,8 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int $id
-     * @param int $watcherUserId
+     * @param int|decimal-int-string $id
+     * @param int|decimal-int-string $watcherUserId
      */
     public function addWatcher($id, $watcherUserId): string|\SimpleXMLElement
     {
@@ -222,8 +222,8 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int $id
-     * @param int $watcherUserId
+     * @param int|decimal-int-string $id
+     * @param int|decimal-int-string $watcherUserId
      *
      * @return string empty string on success
      */
@@ -242,8 +242,8 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int    $id
-     * @param string $status
+     * @param int|decimal-int-string $id
+     * @param string             $status
      */
     public function setIssueStatus($id, $status): string
     {
@@ -255,9 +255,9 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int    $id
-     * @param string $note
-     * @param bool   $privateNote
+     * @param int|decimal-int-string $id
+     * @param string             $note
+     * @param bool               $privateNote
      */
     public function addNoteToIssue($id, $note, $privateNote = false): string
     {
@@ -296,7 +296,7 @@ final class Issue extends AbstractApi
      * Transforms literal identifiers to integer ids.
      *
      * @param array<mixed> $params
-     * @param int|string|null $issueId the id of the issue to update, its project is used to look up a category name if the params contain no project
+     * @param int|decimal-int-string|null $issueId the id of the issue to update, its project is used to look up a category name if the params contain no project
      *
      * @return array<mixed>
      */
@@ -401,8 +401,8 @@ final class Issue extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Updating-an-issue
      *
-     * @param int          $id         the issue number
-     * @param array<mixed> $attachment ['token' => '...', 'filename' => '...', 'content_type' => '...']
+     * @param int|decimal-int-string $id         the issue number
+     * @param array<mixed>       $attachment ['token' => '...', 'filename' => '...', 'content_type' => '...']
      */
     public function attach($id, array $attachment): string
     {
@@ -414,11 +414,11 @@ final class Issue extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Updating-an-issue
      *
-     * @param int          $id          the issue number
-     * @param array<mixed> $attachments [
-     *                                  ['token' => '...', 'filename' => '...', 'content_type' => '...'],
-     *                                  ['token' => '...', 'filename' => '...', 'content_type' => '...']
-     *                                  ]
+     * @param int|decimal-int-string $id          the issue number
+     * @param array<mixed>       $attachments [
+     *                                        ['token' => '...', 'filename' => '...', 'content_type' => '...'],
+     *                                        ['token' => '...', 'filename' => '...', 'content_type' => '...']
+     *                                        ]
      */
     public function attachMany($id, array $attachments): string
     {
@@ -443,7 +443,7 @@ final class Issue extends AbstractApi
     /**
      * Remove a issue by issue number.
      *
-     * @param int $id the issue number
+     * @param int|decimal-int-string $id the issue number
      *
      * @return string empty string on success
      */

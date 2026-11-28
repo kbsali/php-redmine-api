@@ -16,8 +16,9 @@ use Redmine\Tests\Fixtures\AssertingHttpClient;
 final class ShowTest extends TestCase
 {
     /**
-     * @param array<mixed> $parameters
-     * @param array<mixed> $expectedReturn
+     * @param int|decimal-int-string $issueId
+     * @param array<mixed>       $parameters
+     * @param array<mixed>       $expectedReturn
      */
     #[DataProvider('getShowData')]
     public function testShowReturnsCorrectResponse(int|string $issueId, array $parameters, string $expectedPath, string $response, array $expectedReturn): void
