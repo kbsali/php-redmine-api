@@ -43,7 +43,7 @@ final class CreateTest extends TestCase
         $return = $api->create($parameters);
 
         $this->assertInstanceOf(SimpleXMLElement::class, $return);
-        $this->assertXmlStringEqualsXmlString($response, $return->asXml());
+        $this->assertXmlStringEqualsXmlString($response, (string) $return->asXml());
     }
 
     /**
@@ -345,7 +345,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 
@@ -382,7 +382,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 
@@ -419,7 +419,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 
@@ -456,7 +456,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 
@@ -493,7 +493,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 
@@ -588,7 +588,7 @@ final class CreateTest extends TestCase
         $this->assertInstanceOf(SimpleXMLElement::class, $xmlElement);
         $this->assertXmlStringEqualsXmlString(
             '<?xml version="1.0"?><issue></issue>',
-            $xmlElement->asXml(),
+            (string) $xmlElement->asXml(),
         );
     }
 

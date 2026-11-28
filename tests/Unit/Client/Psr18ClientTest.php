@@ -102,6 +102,9 @@ final class Psr18ClientTest extends TestCase
         $client->request(HttpFactory::makeRequest('GET', '/path'));
     }
 
+    /**
+     * @param class-string $class
+     */
     #[DataProvider('getApiClassesProvider')]
     public function testGetApiShouldReturnApiInstance(string $apiName, string $class): void
     {

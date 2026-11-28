@@ -159,6 +159,9 @@ final class AbstractApiTest extends TestCase
         $method->invoke($api, '/data.json', ['limit' => 301]);
     }
 
+    /**
+     * @param class-string<\Throwable> $expectedException
+     */
     #[DataProvider('getRetrieveDataToExceptionData')]
     public function testRetrieveDataThrowsException(string $response, string $contentType, string $expectedException, string $expectedMessage): void
     {

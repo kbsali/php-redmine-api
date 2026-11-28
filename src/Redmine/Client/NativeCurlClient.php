@@ -211,7 +211,7 @@ final class NativeCurlClient implements Client, HttpClient
             throw $e;
         }
 
-        $this->lastResponseBody = (false === $response) ? '' : $response;
+        $this->lastResponseBody = is_string($response) ? $response : '';
         $this->lastResponseStatusCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $possibleContentType = curl_getinfo($curl, CURLINFO_CONTENT_TYPE);
 
@@ -224,10 +224,8 @@ final class NativeCurlClient implements Client, HttpClient
 
     /**
      * Prepare the request by setting the cURL options.
-     *
-     * @return \CurlHandle|false a cURL handle on success, <b>FALSE</b> on errors
      */
-    private function createCurl(string $method, string $path, string $body = '', string $contentType = ''): \CurlHandle|false
+    private function createCurl(string $method, string $path, string $body = '', string $contentType = ''): \CurlHandle
     {
         // General cURL options
         $curlOptions = [

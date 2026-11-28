@@ -640,6 +640,9 @@ final class NativeCurlClientTest extends TestCase
         $client->request(HttpFactory::makeRequest('GET', '/path'));
     }
 
+    /**
+     * @param class-string $class
+     */
     #[DataProvider('getApiClassesProvider')]
     public function testGetApiReturnsApiInstance(string $apiName, string $class): void
     {
