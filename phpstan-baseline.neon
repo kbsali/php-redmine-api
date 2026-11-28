@@ -1,0 +1,235 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Redmine/Api/AbstractApi.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Issue\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Redmine/Api/Issue.php
+
+		-
+			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_errno expects CurlHandle, CurlHandle\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_error expects CurlHandle, CurlHandle\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_exec expects CurlHandle, CurlHandle\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_getinfo expects CurlHandle, CurlHandle\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Property Redmine\\Client\\NativeCurlClient\:\:\$lastResponseBody \(string\) does not accept string\|true\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Redmine/Client/NativeCurlClient.php
+
+		-
+			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Redmine/Client/Psr18Client.php
+
+		-
+			message: '#^Parameter \#1 \$qualifiedName of method SimpleXMLElement\:\:addChild\(\) expects string, int\|string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Redmine/Serializer/XmlSerializer.php
+
+		-
+			message: '#^Property Redmine\\Serializer\\XmlSerializer\:\:\$encoded \(string\) does not accept string\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Redmine/Serializer/XmlSerializer.php
+
+		-
+			message: '#^Parameter \#1 \$attachment of method Redmine\\Api\\Attachment\:\:upload\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Behat/Bootstrap/FeatureContext.php
+
+		-
+			message: '#^Parameter \#1 \$expected of static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Behat/Bootstrap/FeatureContext.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Behat/Bootstrap/FeatureContext.php
+
+		-
+			message: '#^Parameter \#1 \$prefix of static method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Behat/Bootstrap/FeatureContext.php
+
+		-
+			message: '#^Cannot access offset ''id'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/RedmineExtension/RedmineInstance.php
+
+		-
+			message: '#^Parameter \#1 \$exception of method PHPUnit\\Framework\\TestCase\:\:expectException\(\) expects class\-string\<Throwable\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/AbstractApiTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Attachment\:\:download\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Attachment/DownloadTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Attachment\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Attachment/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Group/AddUserTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Group/CreateTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Issue/AddWatcherTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Unit/Api/Issue/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Issue\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Issue/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/IssueCategory/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\IssueCategory\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/IssueCategory/ShowTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\IssueRelation\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/IssueRelation/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Membership/CreateTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Project/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Role\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Role/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/TimeEntry/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\TimeEntry\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/TimeEntry/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/User/CreateTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Version/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Version\:\:remove\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Version/RemoveTest.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Version\:\:show\(\) expects int, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Version/ShowTest.php
+
+		-
+			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Api/Wiki/CreateTest.php
+
+		-
+			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Client/NativeCurlClientTest.php
+
+		-
+			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Client/Psr18ClientTest.php
