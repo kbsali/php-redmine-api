@@ -38,7 +38,7 @@ final class AddWatcherTest extends TestCase
         $return = $api->addWatcher($issueId, $watcherUserId);
 
         $this->assertInstanceOf(SimpleXMLElement::class, $return);
-        $this->assertXmlStringEqualsXmlString($response, $return->asXml());
+        $this->assertXmlStringEqualsXmlString($response, (string) $return->asXml());
     }
 
     /**

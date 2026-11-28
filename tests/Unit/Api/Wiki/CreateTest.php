@@ -42,7 +42,7 @@ final class CreateTest extends TestCase
         $return = $api->create($id, $page, $parameters);
 
         $this->assertInstanceOf(SimpleXMLElement::class, $return);
-        $this->assertXmlStringEqualsXmlString($response, $return->asXml());
+        $this->assertXmlStringEqualsXmlString($response, (string) $return->asXml());
     }
 
     /**

@@ -38,7 +38,7 @@ final class AddUserTest extends TestCase
         $return = $api->addUser($groupId, $userId);
 
         $this->assertInstanceOf(SimpleXMLElement::class, $return);
-        $this->assertXmlStringEqualsXmlString($response, $return->asXml());
+        $this->assertXmlStringEqualsXmlString($response, (string) $return->asXml());
     }
 
     /**

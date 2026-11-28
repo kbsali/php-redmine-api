@@ -85,40 +85,10 @@ parameters:
 			path: tests/Unit/Api/Attachment/ShowTest.php
 
 		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Group/AddUserTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Group/CreateTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Issue/AddWatcherTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 7
-			path: tests/Unit/Api/Issue/CreateTest.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Issue\:\:show\(\) expects int, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/Issue/ShowTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/IssueCategory/CreateTest.php
 
 		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\IssueCategory\:\:show\(\) expects int, int\|string given\.$#'
@@ -133,46 +103,16 @@ parameters:
 			path: tests/Unit/Api/IssueRelation/ShowTest.php
 
 		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Membership/CreateTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Project/CreateTest.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Role\:\:show\(\) expects int, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/Role/ShowTest.php
 
 		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/TimeEntry/CreateTest.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\TimeEntry\:\:show\(\) expects int, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/TimeEntry/ShowTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/User/CreateTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Version/CreateTest.php
 
 		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Version\:\:remove\(\) expects int, int\|string given\.$#'
@@ -185,12 +125,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/Version/ShowTest.php
-
-		-
-			message: '#^Parameter \#2 \$actualXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Api/Wiki/CreateTest.php
 
 		-
 			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
