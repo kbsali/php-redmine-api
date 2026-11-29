@@ -183,6 +183,10 @@ final class RequestTest extends TestCase
         yield 'json path' => ['/issues.json', 'application/json'];
         yield 'xml path' => ['/issues.xml', 'text/xml'];
         yield 'upload path' => ['/uploads.json', 'application/octet-stream'];
+        yield 'network path' => ['//issues.json', 'application/json'];
         yield 'other path' => ['/path', null];
+        yield 'empty path' => ['', null];
+        yield 'query without path' => ['?q=1', null];
+        yield 'unparsable url, accepted by the request factory' => [':abc', null];
     }
 }

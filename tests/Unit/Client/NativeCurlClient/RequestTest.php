@@ -208,6 +208,10 @@ final class RequestTest extends TestCase
         yield 'content type guessed from json path' => [null, null, '/issues.json', '', ['Expect: ', 'X-Redmine-API-Key: username', 'Content-Type: application/json']];
         yield 'content type guessed from xml path' => [null, null, '/issues.xml', '', ['Expect: ', 'X-Redmine-API-Key: username', 'Content-Type: text/xml']];
         yield 'content type guessed from upload path' => [null, null, '/uploads.json', '', ['Expect: ', 'X-Redmine-API-Key: username', 'Content-Type: application/octet-stream']];
+        yield 'content type guessed from network path' => [null, null, '//issues.json', '', ['Expect: ', 'X-Redmine-API-Key: username', 'Content-Type: application/json']];
         yield 'no content type guessed' => [null, null, '/path', '', ['Expect: ', 'X-Redmine-API-Key: username']];
+        yield 'no content type guessed from empty path' => [null, null, '', '', ['Expect: ', 'X-Redmine-API-Key: username']];
+        yield 'no content type guessed from query without path' => [null, null, '?q=1', '', ['Expect: ', 'X-Redmine-API-Key: username']];
+        yield 'no content type guessed from unparsable url' => [null, null, ':abc', '', ['Expect: ', 'X-Redmine-API-Key: username']];
     }
 }

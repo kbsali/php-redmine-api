@@ -1,28 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Redmine/Api/AbstractApi.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Issue\:\:show\(\) expects int, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/Issue.php
-
-		-
-			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Redmine/Client/NativeCurlClient.php
-
-		-
-			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Redmine/Client/Psr18Client.php
 
 		-
 			message: '#^Parameter \#1 \$qualifiedName of method SimpleXMLElement\:\:addChild\(\) expects string, int\|string given\.$#'

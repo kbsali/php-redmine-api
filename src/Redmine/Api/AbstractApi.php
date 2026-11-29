@@ -197,7 +197,7 @@ abstract class AbstractApi implements Api
 
     private function getContentTypeFromPath(string $path): string
     {
-        $tmp = parse_url($path);
+        $urlPath = (string) parse_url($path, PHP_URL_PATH);
 
         $path = strtolower($path);
 
@@ -205,11 +205,11 @@ abstract class AbstractApi implements Api
             return 'application/octet-stream';
         }
 
-        if (str_ends_with($tmp['path'], 'json')) {
+        if (str_ends_with($urlPath, 'json')) {
             return 'application/json';
         }
 
-        if (str_ends_with($tmp['path'], 'xml')) {
+        if (str_ends_with($urlPath, 'xml')) {
             return 'application/xml';
         }
 
