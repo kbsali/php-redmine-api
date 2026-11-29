@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A request whose path has no path part, e.g. `?q=1`, no longer ends in a `TypeError` while the `Content-Type` is guessed. This concerns `retrieveData()` of `Redmine\Api\AbstractApi` and requests without a content type sent with `NativeCurlClient` or `Psr18Client`. The clients guess it from the full URL, so a request to `http://redmine.example.com?q=1` is sent without one (#581).
+- `Redmine\Serializer\XmlSerializer::createFromArray()` converts integers and floats in lists and `uploads` to strings instead of ending in a `TypeError`. Booleans, objects and arrays there, an integer key in an upload and an integer key with an array as value throw a `SerializerException` instead of a `TypeError` (#581).
 
 ## [v3.0.0](https://github.com/kbsali/php-redmine-api/compare/v2.11.0...v3.0.0) - 2026-11-24
 

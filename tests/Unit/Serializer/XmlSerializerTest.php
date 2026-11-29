@@ -369,6 +369,97 @@ final class XmlSerializerTest extends TestCase
                 </membership>
                 XML,
         ];
+        yield 'test with numbers and null in a list' => [
+            [
+                'issue' => [
+                    'values' => [1, 0, -2.5, '3', null],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <values type="array">
+                        <values>1</values>
+                        <values>0</values>
+                        <values>-2.5</values>
+                        <values>3</values>
+                        <values/>
+                    </values>
+                </issue>
+                XML,
+        ];
+        yield 'test with numbers and null in uploads' => [
+            [
+                'issue' => [
+                    'uploads' => [
+                        ['token' => 1, 'filename' => 2.5, 'description' => null],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <uploads type="array">
+                        <upload>
+                            <token>1</token>
+                            <filename>2.5</filename>
+                            <description/>
+                        </upload>
+                    </uploads>
+                </issue>
+                XML,
+        ];
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    #[DataProvider('getNotRepresentableData')]
+    public function testCreateFromArrayWithNotRepresentableDataThrowsException(array $data, string $expectedMessage): void
+    {
+        $this->expectException(SerializerException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        XmlSerializer::createFromArray($data);
+    }
+
+    /**
+     * @return \Iterator<string, array{array<mixed>, string}>
+     */
+    public static function getNotRepresentableData(): \Iterator
+    {
+        yield 'integer element name with an array' => [
+            ['issue' => [['value']]],
+            'Could not create XML from array: "0" is not a valid element name.',
+        ];
+        yield 'integer element name in uploads' => [
+            ['issue' => ['uploads' => [['value']]]],
+            'Could not create XML from array: "0" is not a valid element name.',
+        ];
+        yield 'true in a list' => [
+            ['issue' => ['values' => [true]]],
+            'Could not create XML from array: the value of the element "values" must be a string, a number or null, bool given.',
+        ];
+        yield 'false in a list' => [
+            ['issue' => ['values' => [false]]],
+            'Could not create XML from array: the value of the element "values" must be a string, a number or null, bool given.',
+        ];
+        yield 'nested list' => [
+            ['issue' => ['values' => [['value']]]],
+            'Could not create XML from array: the value of the element "values" must be a string, a number or null, array given.',
+        ];
+        yield 'object in a list' => [
+            ['issue' => ['values' => [new \stdClass()]]],
+            'Could not create XML from array: the value of the element "values" must be a string, a number or null, stdClass given.',
+        ];
+        yield 'boolean in uploads' => [
+            ['issue' => ['uploads' => [['token' => false]]]],
+            'Could not create XML from array: the value of the element "token" must be a string, a number or null, bool given.',
+        ];
+        yield 'array in uploads' => [
+            ['issue' => ['uploads' => [['token' => ['value']]]]],
+            'Could not create XML from array: the value of the element "token" must be a string, a number or null, array given.',
+        ];
     }
 
     /**
