@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
-use InvalidArgumentException;
 use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
@@ -210,20 +209,12 @@ final class Project extends AbstractApi
      * @param string|int $projectIdentifier project id or identifier
      *
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
-     * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return true if the request was successful
      */
     final public function close($projectIdentifier): bool
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidArgumentException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
             '/projects/' . Identifier::forProject($projectIdentifier) . '/close.xml',
@@ -243,20 +234,12 @@ final class Project extends AbstractApi
      * @param string|int $projectIdentifier project id or identifier
      *
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
-     * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return true if the request was successful
      */
     final public function reopen($projectIdentifier): bool
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidArgumentException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
             '/projects/' . Identifier::forProject($projectIdentifier) . '/reopen.xml',
@@ -276,20 +259,12 @@ final class Project extends AbstractApi
      * @param string|int $projectIdentifier project id or identifier
      *
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
-     * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return true if the request was successful
      */
     final public function archive($projectIdentifier): bool
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidArgumentException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
             '/projects/' . Identifier::forProject($projectIdentifier) . '/archive.xml',
@@ -309,20 +284,12 @@ final class Project extends AbstractApi
      * @param string|int $projectIdentifier project id or identifier
      *
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
-     * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return true if the request was successful
      */
     final public function unarchive($projectIdentifier): bool
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidArgumentException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
             '/projects/' . Identifier::forProject($projectIdentifier) . '/unarchive.xml',

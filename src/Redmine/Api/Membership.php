@@ -51,13 +51,6 @@ final class Membership extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
             return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/memberships.json', $params);
         } catch (SerializerException $th) {

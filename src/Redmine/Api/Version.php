@@ -56,13 +56,6 @@ final class Version extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
             return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/versions.json', $params);
         } catch (SerializerException $th) {
@@ -83,20 +76,16 @@ final class Version extends AbstractApi
      */
     final public function listNamesByProject($projectIdentifier): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
+        // validate before the cache is read, different values can share an array key
+        $identifier = (string) Identifier::forProject($projectIdentifier);
 
-        if (array_key_exists($projectIdentifier, $this->versionNames)) {
-            return $this->versionNames[$projectIdentifier];
+        if (array_key_exists($identifier, $this->versionNames)) {
+            return $this->versionNames[$identifier];
         }
 
         $names = [];
 
-        $list = $this->listByProject($projectIdentifier);
+        $list = $this->listByProject($identifier);
 
         if (array_key_exists('versions', $list)) {
             foreach ($list['versions'] as $version) {
@@ -104,9 +93,9 @@ final class Version extends AbstractApi
             }
         }
 
-        $this->versionNames[$projectIdentifier] = $names;
+        $this->versionNames[$identifier] = $names;
 
-        return $this->versionNames[$projectIdentifier];
+        return $this->versionNames[$identifier];
     }
 
     /**

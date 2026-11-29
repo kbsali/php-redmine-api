@@ -57,13 +57,6 @@ final class IssueCategory extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
             return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/issue_categories.json', $params);
         } catch (SerializerException $th) {
@@ -84,20 +77,16 @@ final class IssueCategory extends AbstractApi
      */
     final public function listNamesByProject($projectIdentifier): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
+        // validate before the cache is read, different values can share an array key
+        $identifier = (string) Identifier::forProject($projectIdentifier);
 
-        if (array_key_exists($projectIdentifier, $this->issueCategoriesNames)) {
-            return $this->issueCategoriesNames[$projectIdentifier];
+        if (array_key_exists($identifier, $this->issueCategoriesNames)) {
+            return $this->issueCategoriesNames[$identifier];
         }
 
         $names = [];
 
-        $list = $this->listByProject($projectIdentifier);
+        $list = $this->listByProject($identifier);
 
         if (array_key_exists('issue_categories', $list)) {
             foreach ($list['issue_categories'] as $category) {
@@ -105,9 +94,9 @@ final class IssueCategory extends AbstractApi
             }
         }
 
-        $this->issueCategoriesNames[$projectIdentifier] = $names;
+        $this->issueCategoriesNames[$identifier] = $names;
 
-        return $this->issueCategoriesNames[$projectIdentifier];
+        return $this->issueCategoriesNames[$identifier];
     }
 
     /**

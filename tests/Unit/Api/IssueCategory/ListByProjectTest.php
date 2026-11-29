@@ -14,6 +14,7 @@ use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 use Redmine\Tests\Fixtures\TestDataProvider;
+use SimpleXMLElement;
 
 #[CoversClass(IssueCategory::class)]
 final class ListByProjectTest extends TestCase
@@ -82,7 +83,7 @@ final class ListByProjectTest extends TestCase
         $api = IssueCategory::fromHttpClient($this->createStub(HttpClient::class));
 
         $this->expectException(InvalidParameterException::class);
-        $this->expectExceptionMessage('Redmine\Api\IssueCategory::listByProject(): Argument #1 ($projectIdentifier) must be of type int or string');
+        $this->expectExceptionMessage('is not a valid project ID or identifier.');
 
         $api->listByProject($projectIdentifier);
     }
@@ -134,5 +135,27 @@ final class ListByProjectTest extends TestCase
         yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
         yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
         yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
+    }
+
+    #[DataProvider('getValuesWithStringFormForListByProjectData')]
+    public function testListByProjectAcceptsValuesByTheirStringForm(mixed $projectIdentifier): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            ['GET', '/projects/5/issue_categories.json', 'application/json', '', 200, 'application/json', '{"issue_categories":[]}'],
+        );
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->assertSame(['issue_categories' => []], $api->listByProject($projectIdentifier));
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getValuesWithStringFormForListByProjectData(): \Iterator
+    {
+        yield 'integral float' => [5.0];
+        yield 'element of a response' => [new SimpleXMLElement('<id>5</id>')];
     }
 }
