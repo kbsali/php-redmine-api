@@ -209,14 +209,14 @@ final class Group extends AbstractApi
      * @param int|decimal-int-string $id     id of the group
      * @param int|decimal-int-string $userId id of the user
      *
-     * @throws InvalidParameterException if $id is not a valid ID
+     * @throws InvalidParameterException if $id or $userId is not a valid ID
      */
     public function addUser($id, $userId): string|\SimpleXMLElement
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
             '/groups/' . Identifier::fromId($id) . '/users.xml',
-            XmlSerializer::createFromArray(['user_id' => $userId])->getEncoded(),
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::fromId($userId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();

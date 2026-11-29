@@ -207,14 +207,14 @@ final class Issue extends AbstractApi
      * @param int|decimal-int-string $id
      * @param int|decimal-int-string $watcherUserId
      *
-     * @throws InvalidParameterException if $id is not a valid ID
+     * @throws InvalidParameterException if $id or $watcherUserId is not a valid ID
      */
     public function addWatcher($id, $watcherUserId): string|\SimpleXMLElement
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
             '/issues/' . Identifier::fromId($id) . '/watchers.xml',
-            XmlSerializer::createFromArray(['user_id' => urlencode(strval($watcherUserId))])->getEncoded(),
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::fromId($watcherUserId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();

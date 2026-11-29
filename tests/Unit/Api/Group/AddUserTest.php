@@ -129,5 +129,10 @@ final class AddUserTest extends TestCase
         yield 'path' => ['../users/5', 5, '\'../users/5\' is not a valid ID.'];
         yield 'exponent' => ['1e2', 5, '\'1e2\' is not a valid ID.'];
         yield 'zero' => [0, 5, '0 is not a valid ID.'];
+        yield 'markup as userId' => ['5', '<a>5</a>', '\'<a>5</a>\' is not a valid ID.'];
+        yield 'list as userId' => ['5', '5,6', '\'5,6\' is not a valid ID.'];
+        yield 'plus sign as userId' => ['5', '+5', '\'+5\' is not a valid ID.'];
+        yield 'word as userId' => ['5', 'abc', '\'abc\' is not a valid ID.'];
+        yield 'zero as userId' => ['5', 0, '0 is not a valid ID.'];
     }
 }
