@@ -127,6 +127,9 @@ final class TimeEntry extends AbstractApi
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::fromId($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -134,7 +137,7 @@ final class TimeEntry extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/time_entries/' . Identifier::fromId($id) . '.xml',
+            '/time_entries/' . $identifier . '.xml',
             XmlSerializer::createFromArray(['time_entry' => $params])->getEncoded(),
         ));
 

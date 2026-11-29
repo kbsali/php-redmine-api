@@ -615,5 +615,9 @@ final class UpdateTest extends TestCase
         yield 'path' => ['../users/5', [], '\'../users/5\' is not a valid ID.'];
         yield 'exponent' => ['1e2', [], '\'1e2\' is not a valid ID.'];
         yield 'zero' => [0, [], '0 is not a valid ID.'];
+        yield 'empty string' => ['', [], '\'\' is not a valid ID.'];
+        yield 'false' => [false, [], 'bool is not a valid ID.'];
+        yield 'empty array' => [[], [], 'array is not a valid ID.'];
+        yield 'invalid ID with a status to look up' => ['1e2', ['status' => 'New'], '\'1e2\' is not a valid ID.'];
     }
 }

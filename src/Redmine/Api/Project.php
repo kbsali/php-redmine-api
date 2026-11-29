@@ -181,6 +181,9 @@ final class Project extends AbstractApi
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::fromProject($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -188,7 +191,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($id) . '.xml',
+            '/projects/' . $identifier . '.xml',
             XmlSerializer::createFromArray(['project' => $params])->getEncoded(),
         ));
 

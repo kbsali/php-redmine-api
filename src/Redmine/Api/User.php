@@ -208,6 +208,9 @@ final class User extends AbstractApi
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::fromUserId($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -215,7 +218,7 @@ final class User extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/users/' . Identifier::fromUserId($id) . '.xml',
+            '/users/' . $identifier . '.xml',
             XmlSerializer::createFromArray(['user' => $params])->getEncoded(),
         ));
 

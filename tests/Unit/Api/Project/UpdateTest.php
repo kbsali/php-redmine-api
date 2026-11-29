@@ -148,5 +148,8 @@ final class UpdateTest extends TestCase
         yield 'path' => ['../users/5', ['name' => 'name'], '\'../users/5\' is not a valid project ID or identifier.'];
         yield 'query' => ['x?y', ['name' => 'name'], '\'x?y\' is not a valid project ID or identifier.'];
         yield 'dots' => ['..', ['name' => 'name'], '\'..\' is not a valid project ID or identifier.'];
+        yield 'empty string' => ['', ['name' => 'name'], '\'\' is not a valid project ID or identifier.'];
+        yield 'false' => [false, ['name' => 'name'], 'bool is not a valid project ID or identifier.'];
+        yield 'empty array' => [[], ['name' => 'name'], 'array is not a valid project ID or identifier.'];
     }
 }

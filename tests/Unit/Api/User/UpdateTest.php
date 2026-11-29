@@ -222,5 +222,8 @@ final class UpdateTest extends TestCase
         yield 'path' => ['../projects/x', [], '\'../projects/x\' is not a valid user ID.'];
         yield 'exponent' => ['1e2', [], '\'1e2\' is not a valid user ID.'];
         yield 'keyword me' => ['me', [], '\'me\' is not a valid user ID.'];
+        yield 'empty string' => ['', [], '\'\' is not a valid user ID.'];
+        yield 'false' => [false, [], 'bool is not a valid user ID.'];
+        yield 'empty array' => [[], [], 'array is not a valid user ID.'];
     }
 }

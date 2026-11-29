@@ -161,6 +161,9 @@ final class Issue extends AbstractApi
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::fromId($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -183,13 +186,13 @@ final class Issue extends AbstractApi
         if ($unassignUserWithJson) {
             $request = HttpFactory::makeJsonRequest(
                 'PUT',
-                '/issues/' . Identifier::fromId($id) . '.json',
+                '/issues/' . $identifier . '.json',
                 JsonSerializer::createFromArray(['issue' => $sanitizedParams])->getEncoded(),
             );
         } else {
             $request = HttpFactory::makeXmlRequest(
                 'PUT',
-                '/issues/' . Identifier::fromId($id) . '.xml',
+                '/issues/' . $identifier . '.xml',
                 XmlSerializer::createFromArray(['issue' => $sanitizedParams])->getEncoded(),
             );
         }
@@ -258,6 +261,9 @@ final class Issue extends AbstractApi
      */
     public function setIssueStatus($id, $status): string
     {
+        // reject an invalid ID before the status is looked up
+        Identifier::fromId($id);
+
         $issueStatusApi = $this->getIssueStatusApi();
 
         return $this->update($id, [
