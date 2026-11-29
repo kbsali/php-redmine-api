@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Redmine\Tests\Unit\Api\Membership;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Membership;
@@ -109,5 +110,29 @@ final class ListByProjectTest extends TestCase
 
         // Perform the tests
         $api->listByProject(5);
+    }
+
+    #[DataProvider('getInvalidValuesForListByProjectData')]
+    public function testListByProjectWithInvalidValueThrowsException(mixed $projectIdentifier, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Membership::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->listByProject($projectIdentifier);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForListByProjectData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
     }
 }

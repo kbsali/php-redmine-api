@@ -593,4 +593,27 @@ final class UpdateTest extends TestCase
         $api->update(5, ['category' => 'Category Name']);
     }
 
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $id, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($id, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'path' => ['../users/5', [], '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', [], '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, [], '0 is not a valid ID.'];
+    }
 }

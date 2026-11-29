@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
+use Redmine\Exception\InvalidParameterException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Issue::class)]
@@ -84,5 +86,29 @@ final class AttachTest extends TestCase
             204,
             '',
         ];
+    }
+
+    #[DataProvider('getInvalidValuesForAttachData')]
+    public function testAttachWithInvalidValueThrowsException(mixed $id, mixed $attachment, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->attach($id, $attachment);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForAttachData(): \Iterator
+    {
+        yield 'path' => ['../users/5', ['token' => 'abc'], '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', ['token' => 'abc'], '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, ['token' => 'abc'], '0 is not a valid ID.'];
     }
 }

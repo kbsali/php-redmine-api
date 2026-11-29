@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
+use Redmine\Exception\InvalidParameterException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Issue::class)]
@@ -59,5 +61,29 @@ final class AddNoteToIssueTest extends TestCase
             204,
             '',
         ];
+    }
+
+    #[DataProvider('getInvalidValuesForAddNoteToIssueData')]
+    public function testAddNoteToIssueWithInvalidValueThrowsException(mixed $id, mixed $note, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->addNoteToIssue($id, $note);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForAddNoteToIssueData(): \Iterator
+    {
+        yield 'path' => ['../users/5', 'note', '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', 'note', '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, 'note', '0 is not a valid ID.'];
     }
 }

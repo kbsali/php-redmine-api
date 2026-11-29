@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Group;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
@@ -135,5 +136,28 @@ final class UpdateTest extends TestCase
         $this->expectExceptionMessage('"name"');
 
         $api->update(1, ['name' => $value]);
+    }
+
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $id, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Group::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($id, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'zero' => [0, [], '0 is not a valid ID.'];
+        yield 'negative number' => [-5, [], '-5 is not a valid ID.'];
     }
 }

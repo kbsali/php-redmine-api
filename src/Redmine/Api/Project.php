@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Redmine\Api;
 
 use InvalidArgumentException;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
@@ -110,6 +111,7 @@ final class Project extends AbstractApi
      * @param array<mixed> $params available parameters:
      *                             include: fetch associated data (optional). Possible values: trackers, issue_categories, enabled_modules (since 2.6.0)
      *
+     * @throws InvalidParameterException if $id is not a valid project ID or identifier
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the project
@@ -124,7 +126,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/projects/' . urlencode(strval($id)) . '.json', $params)->getPath(),
+            PathSerializer::create('/projects/' . Identifier::fromProject($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -174,6 +176,8 @@ final class Project extends AbstractApi
      *
      * @param string|int $id project id or identifier
      * @param array<mixed> $params
+     *
+     * @throws InvalidParameterException if $id is not a valid project ID or identifier
      */
     public function update($id, array $params): string
     {
@@ -184,7 +188,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . urlencode(strval($id)) . '.xml',
+            '/projects/' . Identifier::fromProject($id) . '.xml',
             XmlSerializer::createFromArray(['project' => $params])->getEncoded(),
         ));
 
@@ -202,6 +206,7 @@ final class Project extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or identifier
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -218,7 +223,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . strval($projectIdentifier) . '/close.xml',
+            '/projects/' . Identifier::fromProject($projectIdentifier) . '/close.xml',
             '',
         ));
 
@@ -234,6 +239,7 @@ final class Project extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or identifier
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -250,7 +256,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . strval($projectIdentifier) . '/reopen.xml',
+            '/projects/' . Identifier::fromProject($projectIdentifier) . '/reopen.xml',
             '',
         ));
 
@@ -266,6 +272,7 @@ final class Project extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or identifier
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -282,7 +289,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . strval($projectIdentifier) . '/archive.xml',
+            '/projects/' . Identifier::fromProject($projectIdentifier) . '/archive.xml',
             '',
         ));
 
@@ -298,6 +305,7 @@ final class Project extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or identifier
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws InvalidArgumentException if $projectIdentifier is not provided as int or string
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -314,7 +322,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . strval($projectIdentifier) . '/unarchive.xml',
+            '/projects/' . Identifier::fromProject($projectIdentifier) . '/unarchive.xml',
             '',
         ));
 
@@ -330,13 +338,15 @@ final class Project extends AbstractApi
      *
      * @param int|string $id id or identifier of the project
      *
+     * @throws InvalidParameterException if $id is not a valid project ID or identifier
+     *
      * @return string empty string on success
      */
     public function remove($id): string
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/projects/' . $id . '.xml',
+            '/projects/' . Identifier::fromProject($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

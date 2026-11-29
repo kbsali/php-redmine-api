@@ -169,4 +169,28 @@ final class ListNamesByProjectTest extends TestCase
 
         $this->assertSame([1 => 'Category 1'], $api->listNamesByProject(5));
     }
+
+    #[DataProvider('getInvalidValuesForListNamesByProjectData')]
+    public function testListNamesByProjectWithInvalidValueThrowsException(mixed $projectIdentifier, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->listNamesByProject($projectIdentifier);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForListNamesByProjectData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
+    }
 }

@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Issue::class)]
@@ -72,5 +74,32 @@ final class RemoveWatcherTest extends TestCase
 
 
         $api->removeWatcher(25, 5);
+    }
+
+    #[DataProvider('getInvalidValuesForRemoveWatcherData')]
+    public function testRemoveWatcherWithInvalidValueThrowsException(mixed $id, mixed $watcherUserId, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->removeWatcher($id, $watcherUserId);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForRemoveWatcherData(): \Iterator
+    {
+        yield 'path as id' => ['../users/5', 5, '\'../users/5\' is not a valid ID.'];
+        yield 'exponent as id' => ['1e2', 5, '\'1e2\' is not a valid ID.'];
+        yield 'zero as id' => [0, 5, '0 is not a valid ID.'];
+        yield 'path as watcherUserId' => [5, '../users/5', '\'../users/5\' is not a valid ID.'];
+        yield 'exponent as watcherUserId' => [5, '1e2', '\'1e2\' is not a valid ID.'];
+        yield 'zero as watcherUserId' => [5, 0, '0 is not a valid ID.'];
     }
 }

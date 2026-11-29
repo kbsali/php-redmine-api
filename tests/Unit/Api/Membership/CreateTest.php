@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Membership;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
@@ -218,5 +219,29 @@ final class CreateTest extends TestCase
         $this->expectExceptionMessage('"user_id"');
 
         $api->create(1, ['user_id' => $value]);
+    }
+
+    #[DataProvider('getInvalidValuesForCreateData')]
+    public function testCreateWithInvalidValueThrowsException(mixed $project, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Membership::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->create($project, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForCreateData(): \Iterator
+    {
+        yield 'path' => ['../users/5', ['user_id' => 1, 'role_ids' => [1]], '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', ['user_id' => 1, 'role_ids' => [1]], '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', ['user_id' => 1, 'role_ids' => [1]], '\'..\' is not a valid project ID or identifier.'];
     }
 }

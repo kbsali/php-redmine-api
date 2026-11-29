@@ -49,7 +49,7 @@ final class IssueCategory extends AbstractApi
      * @param string|int   $projectIdentifier project id or literal identifier
      * @param array<mixed> $params            optional parameters to be passed to the api (offset, limit, ...)
      *
-     * @throws InvalidParameterException if $projectIdentifier is not of type int or string
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -65,7 +65,7 @@ final class IssueCategory extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . strval($projectIdentifier) . '/issue_categories.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/issue_categories.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -76,7 +76,7 @@ final class IssueCategory extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or literal identifier
      *
-     * @throws InvalidParameterException if $projectIdentifier is not of type int or string
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -117,6 +117,7 @@ final class IssueCategory extends AbstractApi
      *
      * @param int|decimal-int-string $id the issue category id
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the category
@@ -125,7 +126,7 @@ final class IssueCategory extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/issue_categories/' . urlencode(strval($id)) . '.json',
+            '/issue_categories/' . Identifier::fromId($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -139,6 +140,7 @@ final class IssueCategory extends AbstractApi
      * @param string|int   $project project id or literal identifier
      * @param array<mixed> $params  the new issue category data
      *
+     * @throws InvalidParameterException if $project is not a valid project ID or identifier
      * @throws MissingParameterException Missing mandatory parameters
      */
     public function create($project, array $params = []): string|\SimpleXMLElement
@@ -153,7 +155,7 @@ final class IssueCategory extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . $project . '/issue_categories.xml',
+            '/projects/' . Identifier::fromProject($project) . '/issue_categories.xml',
             XmlSerializer::createFromArray(['issue_category' => $params])->getEncoded(),
         ));
 
@@ -174,7 +176,9 @@ final class IssueCategory extends AbstractApi
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueCategories#PUT
      *
      * @param int|decimal-int-string $id     the issue category id
-     * @param array<mixed>       $params
+     * @param array<mixed>           $params
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function update($id, array $params): string
     {
@@ -182,7 +186,7 @@ final class IssueCategory extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/issue_categories/' . urlencode(strval($id)) . '.xml',
+            '/issue_categories/' . Identifier::fromId($id) . '.xml',
             XmlSerializer::createFromArray(['issue_category' => $params])->getEncoded(),
         ));
 
@@ -201,7 +205,9 @@ final class IssueCategory extends AbstractApi
      * - reassign_to_id : when there are issues assigned to the category you are deleting, this parameter lets you reassign these issues to the category with this id
      *
      * @param int|decimal-int-string $id     id of the category
-     * @param array<mixed>       $params extra GET parameters
+     * @param array<mixed>           $params extra GET parameters
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -209,7 +215,7 @@ final class IssueCategory extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            PathSerializer::create('/issue_categories/' . urlencode(strval($id)) . '.xml', $params)->getPath(),
+            PathSerializer::create('/issue_categories/' . Identifier::fromId($id) . '.xml', $params)->getPath(),
         ));
 
         $body = $this->lastResponse->getContent();

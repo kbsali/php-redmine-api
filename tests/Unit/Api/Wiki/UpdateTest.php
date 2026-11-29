@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Wiki;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Wiki::class)]
@@ -135,5 +137,32 @@ final class UpdateTest extends TestCase
 
 
         $api->update(5, 'test', []);
+    }
+
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $project, mixed $page, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Wiki::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($project, $page);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'path as project' => ['../users/5', 'Page', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query as project' => ['x?y', 'Page', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots as project' => ['..', 'Page', '\'..\' is not a valid project ID or identifier.'];
+        yield 'slash as page' => ['test', 'a/b', '\'a/b\' is not a valid wiki page title.'];
+        yield 'dots as page' => ['test', '..', '\'..\' is not a valid wiki page title.'];
+        yield 'empty string as page' => ['test', '', '\'\' is not a valid wiki page title.'];
     }
 }

@@ -6,8 +6,10 @@ namespace Redmine\Tests\Unit\Api\Project;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Project;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
@@ -65,5 +67,29 @@ final class ArchiveTest extends TestCase
 
         /** @phpstan-ignore-next-line We are providing an invalid parameter to test the exception */
         $api->archive(true);
+    }
+
+    #[DataProvider('getInvalidValuesForArchiveData')]
+    public function testArchiveWithInvalidValueThrowsException(mixed $id, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Project::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->archive($id);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForArchiveData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
     }
 }

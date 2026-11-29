@@ -48,6 +48,7 @@ final class Version extends AbstractApi
      * @param string|int   $projectIdentifier project id or literal identifier
      * @param array<mixed> $params            optional parameters to be passed to the api (offset, limit, ...)
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -63,7 +64,7 @@ final class Version extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . strval($projectIdentifier) . '/versions.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/versions.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -74,7 +75,7 @@ final class Version extends AbstractApi
      *
      * @param string|int $projectIdentifier project id or literal identifier
      *
-     * @throws InvalidParameterException if $projectIdentifier is not of type int or string
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -115,6 +116,7 @@ final class Version extends AbstractApi
      *
      * @param int|decimal-int-string $id the version id
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the version
@@ -123,7 +125,7 @@ final class Version extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/versions/' . urlencode(strval($id)) . '.json',
+            '/versions/' . Identifier::fromId($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -137,6 +139,7 @@ final class Version extends AbstractApi
      * @param string|int   $project project id or literal identifier
      * @param array<mixed> $params  the new version data
      *
+     * @throws InvalidParameterException if $project is not a valid project ID or identifier
      * @throws MissingParameterException Missing mandatory parameters
      */
     public function create($project, array $params = []): \SimpleXMLElement|string
@@ -153,7 +156,7 @@ final class Version extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . $project . '/versions.xml',
+            '/projects/' . Identifier::fromProject($project) . '/versions.xml',
             XmlSerializer::createFromArray(['version' => $params])->getEncoded(),
         ));
 
@@ -174,7 +177,9 @@ final class Version extends AbstractApi
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Versions#PUT
      *
      * @param int|decimal-int-string $id     the version id
-     * @param array<mixed>       $params
+     * @param array<mixed>           $params
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function update($id, array $params): string
     {
@@ -184,7 +189,7 @@ final class Version extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/versions/' . $id . '.xml',
+            '/versions/' . Identifier::fromId($id) . '.xml',
             XmlSerializer::createFromArray(['version' => $params])->getEncoded(),
         ));
 
@@ -240,13 +245,15 @@ final class Version extends AbstractApi
      *
      * @param int|decimal-int-string $id id of the version
      *
+     * @throws InvalidParameterException if $id is not a valid ID
+     *
      * @return string empty string on success
      */
     public function remove($id): string
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/versions/' . $id . '.xml',
+            '/versions/' . Identifier::fromId($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

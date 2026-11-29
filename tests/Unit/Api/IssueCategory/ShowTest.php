@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\IssueCategory;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(IssueCategory::class)]
@@ -129,5 +131,29 @@ final class ShowTest extends TestCase
             $this->assertSame(200, $e->getResponse()->getStatusCode());
             $this->assertInstanceOf(SerializerException::class, $e->getPrevious());
         }
+    }
+
+    #[DataProvider('getInvalidValuesForShowData')]
+    public function testShowWithInvalidValueThrowsException(mixed $id, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->show($id);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForShowData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, '0 is not a valid ID.'];
     }
 }

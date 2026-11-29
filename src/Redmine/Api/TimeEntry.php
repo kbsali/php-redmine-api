@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
@@ -62,6 +63,7 @@ final class TimeEntry extends AbstractApi
      *
      * @param int|decimal-int-string $id the time entry id
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the time entry
@@ -70,7 +72,7 @@ final class TimeEntry extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/time_entries/' . urlencode(strval($id)) . '.json',
+            '/time_entries/' . Identifier::fromId($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -119,7 +121,9 @@ final class TimeEntry extends AbstractApi
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries
      *
      * @param int|decimal-int-string $id
-     * @param array<mixed>       $params
+     * @param array<mixed>           $params
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function update($id, array $params): string
     {
@@ -130,7 +134,7 @@ final class TimeEntry extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/time_entries/' . $id . '.xml',
+            '/time_entries/' . Identifier::fromId($id) . '.xml',
             XmlSerializer::createFromArray(['time_entry' => $params])->getEncoded(),
         ));
 
@@ -148,13 +152,15 @@ final class TimeEntry extends AbstractApi
      *
      * @param int|decimal-int-string $id id of the time entry
      *
+     * @throws InvalidParameterException if $id is not a valid ID
+     *
      * @return string empty string on success
      */
     public function remove($id): string
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/time_entries/' . $id . '.xml',
+            '/time_entries/' . Identifier::fromId($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

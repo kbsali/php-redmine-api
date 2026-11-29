@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
@@ -88,6 +89,7 @@ final class Role extends AbstractApi
      *
      * @param int|decimal-int-string $id the role id
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the role
@@ -96,7 +98,7 @@ final class Role extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/roles/' . urlencode(strval($id)) . '.json',
+            '/roles/' . Identifier::fromId($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();

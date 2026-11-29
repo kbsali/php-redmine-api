@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Attachment;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Attachment::class)]
@@ -87,5 +89,29 @@ final class DownloadTest extends TestCase
         yield 'status code 403' => [403, 'application/json', ''];
         yield 'status code 404' => [404, 'text/html', ''];
         yield 'status code 500' => [500, 'text/html', 'Internal Server Error'];
+    }
+
+    #[DataProvider('getInvalidValuesForDownloadData')]
+    public function testDownloadWithInvalidValueThrowsException(mixed $id, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Attachment::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->download($id);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForDownloadData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, '0 is not a valid ID.'];
     }
 }

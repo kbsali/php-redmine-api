@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Group;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 use SimpleXMLElement;
 
@@ -103,5 +105,29 @@ final class AddUserTest extends TestCase
 
 
         $api->addUser(1, 2);
+    }
+
+    #[DataProvider('getInvalidValuesForAddUserData')]
+    public function testAddUserWithInvalidValueThrowsException(mixed $id, mixed $userId, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Group::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->addUser($id, $userId);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForAddUserData(): \Iterator
+    {
+        yield 'path' => ['../users/5', 5, '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', 5, '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, 5, '0 is not a valid ID.'];
     }
 }
