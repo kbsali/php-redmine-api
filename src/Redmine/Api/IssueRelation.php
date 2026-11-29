@@ -51,7 +51,7 @@ final class IssueRelation extends AbstractApi
     final public function listByIssueId(int $issueId, array $params = []): array
     {
         try {
-            return $this->retrieveData('/issues/' . Identifier::fromId($issueId) . '/relations.json', $params);
+            return $this->retrieveData('/issues/' . Identifier::forResource($issueId) . '/relations.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -73,7 +73,7 @@ final class IssueRelation extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/relations/' . Identifier::fromId($id) . '.json',
+            '/relations/' . Identifier::forResource($id) . '.json',
         ));
 
         $data = $this->getJsonArrayOrThrow();
@@ -100,7 +100,7 @@ final class IssueRelation extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/relations/' . Identifier::fromId($id) . '.xml',
+            '/relations/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -142,7 +142,7 @@ final class IssueRelation extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'POST',
-            '/issues/' . Identifier::fromId($issueId) . '/relations.json',
+            '/issues/' . Identifier::forResource($issueId) . '/relations.json',
             JsonSerializer::createFromArray(['relation' => $params])->getEncoded(),
         ));
 

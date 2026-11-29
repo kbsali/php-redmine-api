@@ -50,7 +50,7 @@ final class News extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/news.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/news.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }

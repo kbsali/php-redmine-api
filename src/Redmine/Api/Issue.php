@@ -101,7 +101,7 @@ final class Issue extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/issues/' . Identifier::fromId($id) . '.json', $params)->getPath(),
+            PathSerializer::create('/issues/' . Identifier::forResource($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -162,7 +162,7 @@ final class Issue extends AbstractApi
     public function update($id, array $params): string
     {
         // reject an invalid ID before anything else happens with it
-        $identifier = Identifier::fromId($id);
+        $identifier = Identifier::forResource($id);
 
         $defaults = [
             'id' => $id,
@@ -216,8 +216,8 @@ final class Issue extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/issues/' . Identifier::fromId($id) . '/watchers.xml',
-            XmlSerializer::createFromArray(['user_id' => (string) Identifier::fromId($watcherUserId)])->getEncoded(),
+            '/issues/' . Identifier::forResource($id) . '/watchers.xml',
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::forResource($watcherUserId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();
@@ -243,7 +243,7 @@ final class Issue extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/issues/' . Identifier::fromId($id) . '/watchers/' . Identifier::fromId($watcherUserId) . '.xml',
+            '/issues/' . Identifier::forResource($id) . '/watchers/' . Identifier::forResource($watcherUserId) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -262,7 +262,7 @@ final class Issue extends AbstractApi
     public function setIssueStatus($id, $status): string
     {
         // reject an invalid ID before the status is looked up
-        Identifier::fromId($id);
+        Identifier::forResource($id);
 
         $issueStatusApi = $this->getIssueStatusApi();
 
@@ -452,7 +452,7 @@ final class Issue extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'PUT',
-            '/issues/' . Identifier::fromId($id) . '.json',
+            '/issues/' . Identifier::forResource($id) . '.json',
             JsonSerializer::createFromArray(['issue' => $params])->getEncoded(),
         ));
 
@@ -476,7 +476,7 @@ final class Issue extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/issues/' . Identifier::fromId($id) . '.xml',
+            '/issues/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

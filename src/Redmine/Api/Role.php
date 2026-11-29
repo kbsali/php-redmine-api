@@ -98,7 +98,7 @@ final class Role extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/roles/' . Identifier::fromId($id) . '.json',
+            '/roles/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();

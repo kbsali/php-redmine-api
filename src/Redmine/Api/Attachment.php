@@ -49,7 +49,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/attachments/' . Identifier::fromId($id) . '.json',
+            '/attachments/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -84,7 +84,7 @@ final class Attachment extends AbstractApi
         // @see https://www.redmine.org/projects/redmine/wiki/Rest_Attachments#PATCH
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'PUT',
-            '/attachments/' . Identifier::fromId($id) . '.json',
+            '/attachments/' . Identifier::forResource($id) . '.json',
             JsonSerializer::createFromArray(['attachment' => $params])->getEncoded(),
         ));
 
@@ -107,7 +107,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeRequest(
             'GET',
-            '/attachments/download/' . Identifier::fromId($id),
+            '/attachments/download/' . Identifier::forResource($id),
         ));
 
         $this->throwOnUnexpectedStatusCode(200);
@@ -158,7 +158,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/attachments/' . Identifier::fromId($id) . '.xml',
+            '/attachments/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

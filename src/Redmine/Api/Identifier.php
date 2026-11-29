@@ -34,7 +34,7 @@ final readonly class Identifier implements Stringable
      *
      * @throws InvalidParameterException if the value is not a positive integer or a string of digits
      */
-    public static function fromId(mixed $value): self
+    public static function forResource(mixed $value): self
     {
         return self::fromPattern($value, self::ID, 'ID');
     }
@@ -44,7 +44,7 @@ final readonly class Identifier implements Stringable
      *
      * @throws InvalidParameterException if the value is neither an ID nor `current`
      */
-    public static function fromUserId(mixed $value): self
+    public static function forUserOrCurrent(mixed $value): self
     {
         return self::fromPattern($value, self::USER_ID, 'user ID');
     }
@@ -54,7 +54,7 @@ final readonly class Identifier implements Stringable
      *
      * @throws InvalidParameterException if the value is neither an ID nor a project identifier
      */
-    public static function fromProject(mixed $value): self
+    public static function forProject(mixed $value): self
     {
         // a negative number would pass as an identifier, because it may start with a hyphen
         $pattern = (is_int($value) || is_float($value)) ? self::ID : self::PROJECT;
@@ -67,7 +67,7 @@ final readonly class Identifier implements Stringable
      *
      * @throws InvalidParameterException if the title is empty or contains a character that Redmine removes or does not accept
      */
-    public static function fromWikiPageTitle(mixed $value): self
+    public static function forWikiPage(mixed $value): self
     {
         return self::fromPattern($value, self::WIKI_PAGE_TITLE, 'wiki page title');
     }

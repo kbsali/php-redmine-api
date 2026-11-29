@@ -140,7 +140,7 @@ final class Group extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/groups/' . Identifier::fromId($id) . '.xml',
+            '/groups/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['group' => $params])->getEncoded(),
         ));
 
@@ -170,7 +170,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/groups/' . Identifier::fromId($id) . '.json', $params)->getPath(),
+            PathSerializer::create('/groups/' . Identifier::forResource($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -191,7 +191,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/groups/' . Identifier::fromId($id) . '.xml',
+            '/groups/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -215,8 +215,8 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/groups/' . Identifier::fromId($id) . '/users.xml',
-            XmlSerializer::createFromArray(['user_id' => (string) Identifier::fromId($userId)])->getEncoded(),
+            '/groups/' . Identifier::forResource($id) . '/users.xml',
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::forResource($userId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();
@@ -246,7 +246,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/groups/' . Identifier::fromId($id) . '/users/' . Identifier::fromId($userId) . '.xml',
+            '/groups/' . Identifier::forResource($id) . '/users/' . Identifier::forResource($userId) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

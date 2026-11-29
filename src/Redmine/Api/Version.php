@@ -64,7 +64,7 @@ final class Version extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/versions.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/versions.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -125,7 +125,7 @@ final class Version extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/versions/' . Identifier::fromId($id) . '.json',
+            '/versions/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -156,7 +156,7 @@ final class Version extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . Identifier::fromProject($project) . '/versions.xml',
+            '/projects/' . Identifier::forProject($project) . '/versions.xml',
             XmlSerializer::createFromArray(['version' => $params])->getEncoded(),
         ));
 
@@ -189,7 +189,7 @@ final class Version extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/versions/' . Identifier::fromId($id) . '.xml',
+            '/versions/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['version' => $params])->getEncoded(),
         ));
 
@@ -253,7 +253,7 @@ final class Version extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/versions/' . Identifier::fromId($id) . '.xml',
+            '/versions/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

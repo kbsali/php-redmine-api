@@ -11,12 +11,12 @@ use Redmine\Api\Identifier;
 use Redmine\Exception\InvalidParameterException;
 
 #[CoversClass(Identifier::class)]
-final class FromWikiPageTitleTest extends TestCase
+final class ForWikiPageTest extends TestCase
 {
     #[DataProvider('getValidData')]
-    public function testFromWikiPageTitleReturnsValueForTheRequest(mixed $value, string $expected): void
+    public function testForWikiPageReturnsValueForTheRequest(mixed $value, string $expected): void
     {
-        $this->assertSame($expected, (string) Identifier::fromWikiPageTitle($value));
+        $this->assertSame($expected, (string) Identifier::forWikiPage($value));
     }
 
     /**
@@ -34,12 +34,12 @@ final class FromWikiPageTitleTest extends TestCase
     }
 
     #[DataProvider('getInvalidData')]
-    public function testFromWikiPageTitleWithInvalidValueThrowsException(mixed $value, string $expectedMessage): void
+    public function testForWikiPageWithInvalidValueThrowsException(mixed $value, string $expectedMessage): void
     {
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        Identifier::fromWikiPageTitle($value);
+        Identifier::forWikiPage($value);
     }
 
     /**

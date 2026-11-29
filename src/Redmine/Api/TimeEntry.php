@@ -72,7 +72,7 @@ final class TimeEntry extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/time_entries/' . Identifier::fromId($id) . '.json',
+            '/time_entries/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -128,7 +128,7 @@ final class TimeEntry extends AbstractApi
     public function update($id, array $params): string
     {
         // reject an invalid ID before anything else happens with it
-        $identifier = Identifier::fromId($id);
+        $identifier = Identifier::forResource($id);
 
         $defaults = [
             'id' => $id,
@@ -163,7 +163,7 @@ final class TimeEntry extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/time_entries/' . Identifier::fromId($id) . '.xml',
+            '/time_entries/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

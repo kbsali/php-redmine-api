@@ -12,12 +12,12 @@ use Redmine\Exception\InvalidParameterException;
 use SimpleXMLElement;
 
 #[CoversClass(Identifier::class)]
-final class FromProjectTest extends TestCase
+final class ForProjectTest extends TestCase
 {
     #[DataProvider('getValidData')]
-    public function testFromProjectReturnsValueForTheRequest(mixed $value, string $expected): void
+    public function testForProjectReturnsValueForTheRequest(mixed $value, string $expected): void
     {
-        $this->assertSame($expected, (string) Identifier::fromProject($value));
+        $this->assertSame($expected, (string) Identifier::forProject($value));
     }
 
     /**
@@ -36,12 +36,12 @@ final class FromProjectTest extends TestCase
     }
 
     #[DataProvider('getInvalidData')]
-    public function testFromProjectWithInvalidValueThrowsException(mixed $value, string $expectedMessage): void
+    public function testForProjectWithInvalidValueThrowsException(mixed $value, string $expectedMessage): void
     {
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
-        Identifier::fromProject($value);
+        Identifier::forProject($value);
     }
 
     /**

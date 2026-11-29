@@ -65,7 +65,7 @@ final class IssueCategory extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/issue_categories.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/issue_categories.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -126,7 +126,7 @@ final class IssueCategory extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/issue_categories/' . Identifier::fromId($id) . '.json',
+            '/issue_categories/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -155,7 +155,7 @@ final class IssueCategory extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . Identifier::fromProject($project) . '/issue_categories.xml',
+            '/projects/' . Identifier::forProject($project) . '/issue_categories.xml',
             XmlSerializer::createFromArray(['issue_category' => $params])->getEncoded(),
         ));
 
@@ -186,7 +186,7 @@ final class IssueCategory extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/issue_categories/' . Identifier::fromId($id) . '.xml',
+            '/issue_categories/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['issue_category' => $params])->getEncoded(),
         ));
 
@@ -215,7 +215,7 @@ final class IssueCategory extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            PathSerializer::create('/issue_categories/' . Identifier::fromId($id) . '.xml', $params)->getPath(),
+            PathSerializer::create('/issue_categories/' . Identifier::forResource($id) . '.xml', $params)->getPath(),
         ));
 
         $body = $this->lastResponse->getContent();

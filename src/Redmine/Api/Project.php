@@ -126,7 +126,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/projects/' . Identifier::fromProject($id) . '.json', $params)->getPath(),
+            PathSerializer::create('/projects/' . Identifier::forProject($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -182,7 +182,7 @@ final class Project extends AbstractApi
     public function update($id, array $params): string
     {
         // reject an invalid ID before anything else happens with it
-        $identifier = Identifier::fromProject($id);
+        $identifier = Identifier::forProject($id);
 
         $defaults = [
             'id' => $id,
@@ -226,7 +226,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($projectIdentifier) . '/close.xml',
+            '/projects/' . Identifier::forProject($projectIdentifier) . '/close.xml',
             '',
         ));
 
@@ -259,7 +259,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($projectIdentifier) . '/reopen.xml',
+            '/projects/' . Identifier::forProject($projectIdentifier) . '/reopen.xml',
             '',
         ));
 
@@ -292,7 +292,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($projectIdentifier) . '/archive.xml',
+            '/projects/' . Identifier::forProject($projectIdentifier) . '/archive.xml',
             '',
         ));
 
@@ -325,7 +325,7 @@ final class Project extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($projectIdentifier) . '/unarchive.xml',
+            '/projects/' . Identifier::forProject($projectIdentifier) . '/unarchive.xml',
             '',
         ));
 
@@ -349,7 +349,7 @@ final class Project extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/projects/' . Identifier::fromProject($id) . '.xml',
+            '/projects/' . Identifier::forProject($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

@@ -151,7 +151,7 @@ final class User extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/users/' . Identifier::fromUserId($id) . '.json', $params)->getPath(),
+            PathSerializer::create('/users/' . Identifier::forUserOrCurrent($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -209,7 +209,7 @@ final class User extends AbstractApi
     public function update($id, array $params): string
     {
         // reject an invalid ID before anything else happens with it
-        $identifier = Identifier::fromUserId($id);
+        $identifier = Identifier::forUserOrCurrent($id);
 
         $defaults = [
             'id' => $id,
@@ -244,7 +244,7 @@ final class User extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/users/' . Identifier::fromUserId($id) . '.xml',
+            '/users/' . Identifier::forUserOrCurrent($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

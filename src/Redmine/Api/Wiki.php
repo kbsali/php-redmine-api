@@ -59,7 +59,7 @@ final class Wiki extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/wiki/index.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/wiki/index.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -86,10 +86,10 @@ final class Wiki extends AbstractApi
             'include' => 'attachments',
         ];
 
-        $path = '/projects/' . Identifier::fromProject($project) . '/wiki/' . Identifier::fromWikiPageTitle($page);
+        $path = '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page);
 
         if (null !== $version) {
-            $path .= '/' . Identifier::fromId($version);
+            $path .= '/' . Identifier::forResource($version);
         }
 
         $path .= '.json';
@@ -117,7 +117,7 @@ final class Wiki extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . Identifier::fromProject($project) . '/wiki/' . Identifier::fromWikiPageTitle($page) . '.xml',
+            '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page) . '.xml',
             XmlSerializer::createFromArray(['wiki_page' => $params])->getEncoded(),
         ));
 
@@ -164,7 +164,7 @@ final class Wiki extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/projects/' . Identifier::fromProject($project) . '/wiki/' . Identifier::fromWikiPageTitle($page) . '.xml',
+            '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

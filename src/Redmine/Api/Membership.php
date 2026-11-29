@@ -59,7 +59,7 @@ final class Membership extends AbstractApi
         }
 
         try {
-            return $this->retrieveData('/projects/' . Identifier::fromProject($projectIdentifier) . '/memberships.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/memberships.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -86,7 +86,7 @@ final class Membership extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . Identifier::fromProject($project) . '/memberships.xml',
+            '/projects/' . Identifier::forProject($project) . '/memberships.xml',
             XmlSerializer::createFromArray(['membership' => $params])->getEncoded(),
         ));
 
@@ -122,7 +122,7 @@ final class Membership extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/memberships/' . Identifier::fromId($id) . '.xml',
+            '/memberships/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['membership' => $params])->getEncoded(),
         ));
 
@@ -148,7 +148,7 @@ final class Membership extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/memberships/' . Identifier::fromId($id) . '.xml',
+            '/memberships/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
