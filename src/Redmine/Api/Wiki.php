@@ -43,6 +43,7 @@ final class Wiki extends AbstractApi
      * @param int|string   $projectIdentifier project id or slug
      * @param array<mixed> $params  optional parameters to be passed to the api (offset, limit, ...)
      *
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -50,15 +51,8 @@ final class Wiki extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
-            return $this->retrieveData('/projects/' . strval($projectIdentifier) . '/wiki/index.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/wiki/index.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -74,6 +68,7 @@ final class Wiki extends AbstractApi
      * @param string     $page    the page name
      * @param int        $version version of the page
      *
+     * @throws InvalidParameterException if the project, the page title or the version is invalid
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the wiki page
@@ -84,11 +79,13 @@ final class Wiki extends AbstractApi
             'include' => 'attachments',
         ];
 
-        if (null === $version) {
-            $path = '/projects/' . $project . '/wiki/' . rawurlencode($page) . '.json';
-        } else {
-            $path = '/projects/' . $project . '/wiki/' . rawurlencode($page) . '/' . $version . '.json';
+        $path = '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page);
+
+        if (null !== $version) {
+            $path .= '/' . Identifier::forResource($version);
         }
+
+        $path .= '.json';
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
@@ -104,6 +101,8 @@ final class Wiki extends AbstractApi
      * @param int|string   $project the project name
      * @param string       $page    the page name
      * @param array<mixed> $params  the new wiki page data
+     *
+     * @throws InvalidParameterException if the project or the page title is invalid
      */
     public function create($project, $page, array $params = []): \SimpleXMLElement|string
     {
@@ -111,7 +110,7 @@ final class Wiki extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/projects/' . $project . '/wiki/' . rawurlencode($page) . '.xml',
+            '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page) . '.xml',
             XmlSerializer::createFromArray(['wiki_page' => $params])->getEncoded(),
         ));
 
@@ -132,6 +131,8 @@ final class Wiki extends AbstractApi
      * @param int|string   $project the project name
      * @param string       $page    the page name
      * @param array<mixed> $params  the new wiki page data
+     *
+     * @throws InvalidParameterException if the project or the page title is invalid
      */
     public function update($project, $page, array $params = []): string
     {
@@ -148,13 +149,15 @@ final class Wiki extends AbstractApi
      * @param int|string $project the project name
      * @param string     $page    the page name
      *
+     * @throws InvalidParameterException if the project or the page title is invalid
+     *
      * @return string empty string on success
      */
     public function remove($project, $page): string
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/projects/' . $project . '/wiki/' . rawurlencode($page) . '.xml',
+            '/projects/' . Identifier::forProject($project) . '/wiki/' . Identifier::forWikiPage($page) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

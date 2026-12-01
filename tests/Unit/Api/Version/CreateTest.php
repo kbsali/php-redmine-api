@@ -289,4 +289,28 @@ final class CreateTest extends TestCase
 
         $api->create($identifier, $parameters);
     }
+
+    #[DataProvider('getInvalidValuesForCreateData')]
+    public function testCreateWithInvalidValueThrowsException(mixed $project, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Version::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->create($project, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForCreateData(): \Iterator
+    {
+        yield 'path' => ['../users/5', ['name' => 'name'], '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', ['name' => 'name'], '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', ['name' => 'name'], '\'..\' is not a valid project ID or identifier.'];
+    }
 }

@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\IssueCategory;
 use Redmine\Api\Param;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
@@ -145,5 +146,29 @@ final class UpdateTest extends TestCase
         $api = IssueCategory::fromHttpClient($client);
 
         $this->assertSame('', $api->update(1, ['assigned_to_id' => Param::Clear]));
+    }
+
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $id, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($id, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'path' => ['../users/5', [], '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', [], '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, [], '0 is not a valid ID.'];
     }
 }

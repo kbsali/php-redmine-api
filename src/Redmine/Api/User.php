@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
@@ -129,6 +130,7 @@ final class User extends AbstractApi
      * @param int|string   $id     the user id or `current` for retrieving the user whose credentials are used
      * @param array<mixed> $params extra associated data
      *
+     * @throws InvalidParameterException if $id is neither a valid ID nor `current`
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the user
@@ -149,7 +151,7 @@ final class User extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/users/' . urlencode(strval($id)) . '.json', $params)->getPath(),
+            PathSerializer::create('/users/' . Identifier::forUserOrCurrent($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -199,11 +201,16 @@ final class User extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Users#PUT
      *
-     * @param int          $id     the user id
-     * @param array<mixed> $params
+     * @param int|decimal-int-string|'current' $id     the user id
+     * @param array<mixed>                     $params
+     *
+     * @throws InvalidParameterException if $id is neither a valid ID nor `current`
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::forUserOrCurrent($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -211,7 +218,7 @@ final class User extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/users/' . urlencode(strval($id)) . '.xml',
+            '/users/' . $identifier . '.xml',
             XmlSerializer::createFromArray(['user' => $params])->getEncoded(),
         ));
 
@@ -227,7 +234,9 @@ final class User extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Users#DELETE
      *
-     * @param int $id id of the user
+     * @param int|decimal-int-string $id id of the user
+     *
+     * @throws InvalidParameterException if $id is neither a valid ID nor `current`
      *
      * @return string empty string on success
      */
@@ -235,7 +244,7 @@ final class User extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/users/' . $id . '.xml',
+            '/users/' . Identifier::forUserOrCurrent($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

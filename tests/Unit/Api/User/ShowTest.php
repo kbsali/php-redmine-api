@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\User;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(User::class)]
@@ -138,5 +140,29 @@ final class ShowTest extends TestCase
             $this->assertSame(200, $e->getResponse()->getStatusCode());
             $this->assertInstanceOf(SerializerException::class, $e->getPrevious());
         }
+    }
+
+    #[DataProvider('getInvalidValuesForShowData')]
+    public function testShowWithInvalidValueThrowsException(mixed $id, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = User::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->show($id);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForShowData(): \Iterator
+    {
+        yield 'path' => ['../projects/x', '\'../projects/x\' is not a valid user ID.'];
+        yield 'exponent' => ['1e2', '\'1e2\' is not a valid user ID.'];
+        yield 'keyword me' => ['me', '\'me\' is not a valid user ID.'];
     }
 }

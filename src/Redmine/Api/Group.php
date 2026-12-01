@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
@@ -129,6 +130,8 @@ final class Group extends AbstractApi
      * @param int          $id     the group id
      * @param array<mixed> $params
      *
+     * @throws InvalidParameterException if $id is not a valid ID
+     *
      * @return string empty string
      */
     public function update(int $id, array $params = []): string
@@ -137,7 +140,7 @@ final class Group extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/groups/' . $id . '.xml',
+            '/groups/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['group' => $params])->getEncoded(),
         ));
 
@@ -158,6 +161,7 @@ final class Group extends AbstractApi
      * @param string|int $id the group id
      * @param array<mixed> $params params to pass to url
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the group
@@ -166,7 +170,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/groups/' . urlencode(strval($id)) . '.json', $params)->getPath(),
+            PathSerializer::create('/groups/' . Identifier::forResource($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -177,7 +181,9 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#DELETE
      *
-     * @param int $id id of the group
+     * @param int|decimal-int-string $id id of the group
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -185,7 +191,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/groups/' . strval($id) . '.xml',
+            '/groups/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -200,15 +206,17 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#POST-2
      *
-     * @param int $id     id of the group
-     * @param int $userId id of the user
+     * @param int|decimal-int-string $id     id of the group
+     * @param int|decimal-int-string $userId id of the user
+     *
+     * @throws InvalidParameterException if $id or $userId is not a valid ID
      */
     public function addUser($id, $userId): string|\SimpleXMLElement
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/groups/' . strval($id) . '/users.xml',
-            XmlSerializer::createFromArray(['user_id' => $userId])->getEncoded(),
+            '/groups/' . Identifier::forResource($id) . '/users.xml',
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::forResource($userId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();
@@ -227,8 +235,10 @@ final class Group extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Groups#DELETE-2
      *
-     * @param int $id     id of the group
-     * @param int $userId id of the user
+     * @param int|decimal-int-string $id     id of the group
+     * @param int|decimal-int-string $userId id of the user
+     *
+     * @throws InvalidParameterException if $id or $userId is not a valid ID
      *
      * @return string empty string on success
      */
@@ -236,7 +246,7 @@ final class Group extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/groups/' . strval($id) . '/users/' . strval($userId) . '.xml',
+            '/groups/' . Identifier::forResource($id) . '/users/' . Identifier::forResource($userId) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

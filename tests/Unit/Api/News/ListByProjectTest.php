@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Redmine\Tests\Unit\Api\News;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\News;
@@ -13,6 +14,7 @@ use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 use Redmine\Tests\Fixtures\TestDataProvider;
+use SimpleXMLElement;
 
 #[CoversClass(News::class)]
 final class ListByProjectTest extends TestCase
@@ -81,7 +83,7 @@ final class ListByProjectTest extends TestCase
         $api = News::fromHttpClient($this->createStub(HttpClient::class));
 
         $this->expectException(InvalidParameterException::class);
-        $this->expectExceptionMessage('Redmine\Api\News::listByProject(): Argument #1 ($projectIdentifier) must be of type int or string');
+        $this->expectExceptionMessage('is not a valid project ID or identifier.');
 
         $api->listByProject($projectIdentifier);
     }
@@ -111,5 +113,51 @@ final class ListByProjectTest extends TestCase
 
         // Perform the tests
         $api->listByProject(5);
+    }
+
+    #[DataProvider('getInvalidValuesForListByProjectData')]
+    public function testListByProjectWithInvalidValueThrowsException(mixed $projectIdentifier, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = News::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->listByProject($projectIdentifier);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForListByProjectData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
+    }
+
+    #[DataProvider('getValuesWithStringFormForListByProjectData')]
+    public function testListByProjectAcceptsValuesByTheirStringForm(mixed $projectIdentifier): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            ['GET', '/projects/5/news.json', 'application/json', '', 200, 'application/json', '{"news":[]}'],
+        );
+
+        $api = News::fromHttpClient($client);
+
+        $this->assertSame(['news' => []], $api->listByProject($projectIdentifier));
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getValuesWithStringFormForListByProjectData(): \Iterator
+    {
+        yield 'integral float' => [5.0];
+        yield 'element of a response' => [new SimpleXMLElement('<id>5</id>')];
     }
 }

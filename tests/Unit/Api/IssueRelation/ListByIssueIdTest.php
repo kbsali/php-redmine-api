@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Redmine\Tests\Unit\Api\IssueRelation;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\IssueRelation;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(IssueRelation::class)]
@@ -89,5 +92,28 @@ final class ListByIssueIdTest extends TestCase
 
         // Perform the tests
         $api->listByIssueId(5);
+    }
+
+    #[DataProvider('getInvalidValuesForListByIssueIdData')]
+    public function testListByIssueIdWithInvalidValueThrowsException(mixed $issueId, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = IssueRelation::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->listByIssueId($issueId);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForListByIssueIdData(): \Iterator
+    {
+        yield 'zero' => [0, '0 is not a valid ID.'];
+        yield 'negative number' => [-5, '-5 is not a valid ID.'];
     }
 }

@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 use SimpleXMLElement;
 
@@ -103,5 +105,34 @@ final class AddWatcherTest extends TestCase
 
 
         $api->addWatcher(1, 2);
+    }
+
+    #[DataProvider('getInvalidValuesForAddWatcherData')]
+    public function testAddWatcherWithInvalidValueThrowsException(mixed $id, mixed $watcherUserId, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->addWatcher($id, $watcherUserId);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForAddWatcherData(): \Iterator
+    {
+        yield 'path' => ['../users/5', 5, '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', 5, '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, 5, '0 is not a valid ID.'];
+        yield 'markup as watcherUserId' => ['5', '<a>5</a>', '\'<a>5</a>\' is not a valid ID.'];
+        yield 'list as watcherUserId' => ['5', '5,6', '\'5,6\' is not a valid ID.'];
+        yield 'plus sign as watcherUserId' => ['5', '+5', '\'+5\' is not a valid ID.'];
+        yield 'word as watcherUserId' => ['5', 'abc', '\'abc\' is not a valid ID.'];
+        yield 'zero as watcherUserId' => ['5', 0, '0 is not a valid ID.'];
     }
 }

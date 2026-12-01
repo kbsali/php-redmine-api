@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\MissingParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
@@ -41,6 +42,7 @@ final class IssueRelation extends AbstractApi
      * @param int          $issueId the issue id
      * @param array<mixed> $params  optional parameters to be passed to the api (offset, limit, ...)
      *
+     * @throws InvalidParameterException if $issueId is not a valid ID
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -49,7 +51,7 @@ final class IssueRelation extends AbstractApi
     final public function listByIssueId(int $issueId, array $params = []): array
     {
         try {
-            return $this->retrieveData('/issues/' . strval($issueId) . '/relations.json', $params);
+            return $this->retrieveData('/issues/' . Identifier::forResource($issueId) . '/relations.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -60,8 +62,9 @@ final class IssueRelation extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#GET-2
      *
-     * @param int $id the relation id
+     * @param int|decimal-int-string $id the relation id
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> relation's details
@@ -70,7 +73,7 @@ final class IssueRelation extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/relations/' . urlencode(strval($id)) . '.json',
+            '/relations/' . Identifier::forResource($id) . '.json',
         ));
 
         $data = $this->getJsonArrayOrThrow();
@@ -87,7 +90,9 @@ final class IssueRelation extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#DELETE
      *
-     * @param int $id the relation id
+     * @param int|decimal-int-string $id the relation id
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -95,7 +100,7 @@ final class IssueRelation extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/relations/' . $id . '.xml',
+            '/relations/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -115,9 +120,10 @@ final class IssueRelation extends AbstractApi
      *   (in: "relates", "duplicates", "duplicated", "blocks", "blocked", "precedes", "follows", "copied_to", "copied_from")
      * - delay (optional): the delay for a "precedes" or "follows" relation
      *
-     * @param int          $issueId the ID of the issue we are creating the relation on
-     * @param array<mixed> $params  the new issue relation data
+     * @param int|decimal-int-string $issueId the ID of the issue we are creating the relation on
+     * @param array<mixed>           $params  the new issue relation data
      *
+     * @throws InvalidParameterException if $issueId is not a valid ID
      * @throws MissingParameterException Missing mandatory parameters
      *
      * @return array<mixed>
@@ -136,7 +142,7 @@ final class IssueRelation extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'POST',
-            '/issues/' . urlencode(strval($issueId)) . '/relations.json',
+            '/issues/' . Identifier::forResource($issueId) . '/relations.json',
             JsonSerializer::createFromArray(['relation' => $params])->getEncoded(),
         ));
 

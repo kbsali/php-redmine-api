@@ -34,7 +34,7 @@ final class News extends AbstractApi
      * @param string|int   $projectIdentifier project id or literal identifier
      * @param array<mixed> $params            optional parameters to be passed to the api (offset, limit, ...)
      *
-     * @throws InvalidParameterException if $projectIdentifier is not of type int or string
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -42,15 +42,8 @@ final class News extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
-            return $this->retrieveData('/projects/' . strval($projectIdentifier) . '/news.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/news.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
