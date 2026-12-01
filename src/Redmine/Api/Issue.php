@@ -85,9 +85,10 @@ final class Issue extends AbstractApi
      * available $params :
      * include: fetch associated data (optional). Possible values: children, attachments, relations, changesets and journals
      *
-     * @param int          $id     the issue id
-     * @param array<mixed> $params extra associated data
+     * @param int|decimal-int-string $id     the issue id
+     * @param array<mixed>           $params extra associated data
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the issue
@@ -100,7 +101,7 @@ final class Issue extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            PathSerializer::create('/issues/' . urlencode(strval($id)) . '.json', $params)->getPath(),
+            PathSerializer::create('/issues/' . Identifier::forResource($id) . '.json', $params)->getPath(),
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -113,6 +114,8 @@ final class Issue extends AbstractApi
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Creating-an-issue
      *
      * @param array<mixed> $params the new issue data
+     *
+     * @throws InvalidParameterException if a category is looked up and the project ID is invalid
      */
     public function create(array $params = []): string|\SimpleXMLElement
     {
@@ -151,11 +154,16 @@ final class Issue extends AbstractApi
      * An empty string also unassigns the version. Redmine ignores an empty `assigned_to_id` in XML requests,
      * so an empty string also unassigns the user.
      *
-     * @param int          $id     the issue number
-     * @param array<mixed> $params
+     * @param int|decimal-int-string $id     the issue number
+     * @param array<mixed>           $params
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function update($id, array $params): string
     {
+        // reject an invalid ID before anything else happens with it
+        $identifier = Identifier::forResource($id);
+
         $defaults = [
             'id' => $id,
         ];
@@ -178,13 +186,13 @@ final class Issue extends AbstractApi
         if ($unassignUserWithJson) {
             $request = HttpFactory::makeJsonRequest(
                 'PUT',
-                '/issues/' . urlencode(strval($id)) . '.json',
+                '/issues/' . $identifier . '.json',
                 JsonSerializer::createFromArray(['issue' => $sanitizedParams])->getEncoded(),
             );
         } else {
             $request = HttpFactory::makeXmlRequest(
                 'PUT',
-                '/issues/' . urlencode(strval($id)) . '.xml',
+                '/issues/' . $identifier . '.xml',
                 XmlSerializer::createFromArray(['issue' => $sanitizedParams])->getEncoded(),
             );
         }
@@ -199,15 +207,17 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int $id
-     * @param int $watcherUserId
+     * @param int|decimal-int-string $id
+     * @param int|decimal-int-string $watcherUserId
+     *
+     * @throws InvalidParameterException if $id or $watcherUserId is not a valid ID
      */
     public function addWatcher($id, $watcherUserId): string|\SimpleXMLElement
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/issues/' . urlencode(strval($id)) . '/watchers.xml',
-            XmlSerializer::createFromArray(['user_id' => urlencode(strval($watcherUserId))])->getEncoded(),
+            '/issues/' . Identifier::forResource($id) . '/watchers.xml',
+            XmlSerializer::createFromArray(['user_id' => (string) Identifier::forResource($watcherUserId)])->getEncoded(),
         ));
 
         $body = $this->lastResponse->getContent();
@@ -222,8 +232,10 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int $id
-     * @param int $watcherUserId
+     * @param int|decimal-int-string $id
+     * @param int|decimal-int-string $watcherUserId
+     *
+     * @throws InvalidParameterException if $id or $watcherUserId is not a valid ID
      *
      * @return string empty string on success
      */
@@ -231,7 +243,7 @@ final class Issue extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/issues/' . urlencode(strval($id)) . '/watchers/' . urlencode(strval($watcherUserId)) . '.xml',
+            '/issues/' . Identifier::forResource($id) . '/watchers/' . Identifier::forResource($watcherUserId) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -242,11 +254,16 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int    $id
-     * @param string $status
+     * @param int|decimal-int-string $id
+     * @param string                 $status
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function setIssueStatus($id, $status): string
     {
+        // reject an invalid ID before the status is looked up
+        Identifier::forResource($id);
+
         $issueStatusApi = $this->getIssueStatusApi();
 
         return $this->update($id, [
@@ -255,9 +272,11 @@ final class Issue extends AbstractApi
     }
 
     /**
-     * @param int    $id
-     * @param string $note
-     * @param bool   $privateNote
+     * @param int|decimal-int-string $id
+     * @param string                 $note
+     * @param bool                   $privateNote
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function addNoteToIssue($id, $note, $privateNote = false): string
     {
@@ -295,8 +314,8 @@ final class Issue extends AbstractApi
     /**
      * Transforms literal identifiers to integer ids.
      *
-     * @param array<mixed> $params
-     * @param int|string|null $issueId the id of the issue to update, its project is used to look up a category name if the params contain no project
+     * @param array<mixed>                $params
+     * @param int|decimal-int-string|null $issueId the id of the issue to update, its project is used to look up a category name if the params contain no project
      *
      * @return array<mixed>
      */
@@ -401,8 +420,10 @@ final class Issue extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Updating-an-issue
      *
-     * @param int          $id         the issue number
-     * @param array<mixed> $attachment ['token' => '...', 'filename' => '...', 'content_type' => '...']
+     * @param int|decimal-int-string $id         the issue number
+     * @param array<mixed>           $attachment ['token' => '...', 'filename' => '...', 'content_type' => '...']
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function attach($id, array $attachment): string
     {
@@ -414,11 +435,13 @@ final class Issue extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Updating-an-issue
      *
-     * @param int          $id          the issue number
-     * @param array<mixed> $attachments [
-     *                                  ['token' => '...', 'filename' => '...', 'content_type' => '...'],
-     *                                  ['token' => '...', 'filename' => '...', 'content_type' => '...']
-     *                                  ]
+     * @param int|decimal-int-string $id          the issue number
+     * @param array<mixed>           $attachments [
+     *                                            ['token' => '...', 'filename' => '...', 'content_type' => '...'],
+     *                                            ['token' => '...', 'filename' => '...', 'content_type' => '...']
+     *                                            ]
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      */
     public function attachMany($id, array $attachments): string
     {
@@ -429,7 +452,7 @@ final class Issue extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'PUT',
-            '/issues/' . urlencode(strval($id)) . '.json',
+            '/issues/' . Identifier::forResource($id) . '.json',
             JsonSerializer::createFromArray(['issue' => $params])->getEncoded(),
         ));
 
@@ -443,7 +466,9 @@ final class Issue extends AbstractApi
     /**
      * Remove a issue by issue number.
      *
-     * @param int $id the issue number
+     * @param int|decimal-int-string $id the issue number
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -451,7 +476,7 @@ final class Issue extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/issues/' . urlencode(strval($id)) . '.xml',
+            '/issues/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

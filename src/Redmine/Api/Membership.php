@@ -43,7 +43,7 @@ final class Membership extends AbstractApi
      * @param string|int   $projectIdentifier project id or literal identifier
      * @param array<mixed> $params            optional parameters to be passed to the api (offset, limit, ...)
      *
-     * @throws InvalidParameterException if $projectIdentifier is not of type int or string
+     * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
@@ -51,15 +51,8 @@ final class Membership extends AbstractApi
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
-        if (! is_int($projectIdentifier) && ! is_string($projectIdentifier)) {
-            throw new InvalidParameterException(sprintf(
-                '%s(): Argument #1 ($projectIdentifier) must be of type int or string',
-                __METHOD__,
-            ));
-        }
-
         try {
-            return $this->retrieveData('/projects/' . strval($projectIdentifier) . '/memberships.json', $params);
+            return $this->retrieveData('/projects/' . Identifier::forProject($projectIdentifier) . '/memberships.json', $params);
         } catch (SerializerException $th) {
             throw UnexpectedResponseException::create($this->getLastResponse(), $th);
         }
@@ -73,6 +66,7 @@ final class Membership extends AbstractApi
      * @param string|int   $project project id or literal identifier
      * @param array<mixed> $params  the new membership data
      *
+     * @throws InvalidParameterException if $project is not a valid project ID or identifier
      * @throws MissingParameterException Missing mandatory parameters
      */
     public function create($project, array $params = []): \SimpleXMLElement|string
@@ -85,7 +79,7 @@ final class Membership extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'POST',
-            '/projects/' . $project . '/memberships.xml',
+            '/projects/' . Identifier::forProject($project) . '/memberships.xml',
             XmlSerializer::createFromArray(['membership' => $params])->getEncoded(),
         ));
 
@@ -105,9 +99,10 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
      *
-     * @param int          $id     id of the membership
-     * @param array<mixed> $params the new membership data
+     * @param int|decimal-int-string $id     id of the membership
+     * @param array<mixed>           $params the new membership data
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws MissingParameterException Missing mandatory parameters
      */
     public function update($id, array $params = []): string
@@ -120,7 +115,7 @@ final class Membership extends AbstractApi
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'PUT',
-            '/memberships/' . $id . '.xml',
+            '/memberships/' . Identifier::forResource($id) . '.xml',
             XmlSerializer::createFromArray(['membership' => $params])->getEncoded(),
         ));
 
@@ -136,7 +131,9 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#DELETE
      *
-     * @param int $id id of the membership
+     * @param int|decimal-int-string $id id of the membership
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -144,7 +141,7 @@ final class Membership extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/memberships/' . $id . '.xml',
+            '/memberships/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();
@@ -159,9 +156,11 @@ final class Membership extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Memberships#DELETE
      *
-     * @param int          $projectId id of project
+     * @param int|string   $projectId id or identifier of the project
      * @param int          $userId    id of user
      * @param array<mixed> $params    optional parameters to be passed to the api (offset, limit, ...)
+     *
+     * @throws InvalidParameterException if $projectId is not a valid project ID or identifier
      */
     public function removeMember($projectId, $userId, array $params = []): false|string
     {

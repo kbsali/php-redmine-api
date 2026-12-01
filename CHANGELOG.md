@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- IDs, project identifiers, wiki page titles and wiki versions are validated before a request is sent, because Redmine cuts off or removes parts of many invalid values and works on whatever is left. Several methods also put them into the path without encoding. Invalid values now throw a `Redmine\Exception\InvalidParameterException` (#604):
+    - IDs and wiki versions must be positive integers or strings of digits. Rejected are for example `0`, `''`, `null`, `'1e2'`, `'+5'`, `' 5'` and `'5-foo'`. This includes the user IDs of `Redmine\Api\Group::addUser()` and `Redmine\Api\Issue::addWatcher()`.
+    - `Redmine\Api\User::show()`, `update()` and `remove()` also accept `current`.
+    - Projects are given by an ID or an identifier of `A-Z a-z 0-9 _ -`.
+    - Wiki page titles must not be empty and must not contain `. , / ? ; | :`. For example, `Q&A: Setup?` is no longer saved as `Q&A_Setup`.
+    - Values are checked by their string form, so the elements of an XML response can still be passed.
 - A request whose path has no path part, e.g. `?q=1`, no longer ends in a `TypeError` while the `Content-Type` is guessed. This concerns `retrieveData()` of `Redmine\Api\AbstractApi` and requests without a content type sent with `NativeCurlClient` or `Psr18Client`. The clients guess it from the full URL, so a request to `http://redmine.example.com?q=1` is sent without one (#581).
 - `Redmine\Serializer\XmlSerializer::createFromArray()` converts integers and floats in lists and `uploads` to strings instead of ending in a `TypeError`. Booleans, objects and arrays there, an integer key in an upload and an integer key with an array as value throw a `SerializerException` instead of a `TypeError` (#581).
 

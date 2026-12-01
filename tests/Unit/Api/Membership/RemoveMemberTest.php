@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Membership;
+use Redmine\Exception\InvalidParameterException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Membership::class)]
@@ -113,5 +115,29 @@ final class RemoveMemberTest extends TestCase
 
         // Perform the tests
         $this->assertFalse($api->removeMember(1, 2));
+    }
+
+    #[DataProvider('getInvalidValuesForRemoveMemberData')]
+    public function testRemoveMemberWithInvalidValueThrowsException(mixed $projectId, mixed $userId, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Membership::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->removeMember($projectId, $userId);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForRemoveMemberData(): \Iterator
+    {
+        yield 'path' => ['../users/5', 5, '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', 5, '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', 5, '\'..\' is not a valid project ID or identifier.'];
     }
 }

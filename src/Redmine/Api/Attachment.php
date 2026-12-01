@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
@@ -37,8 +38,9 @@ final class Attachment extends AbstractApi
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_Attachments
      *
-     * @param int $id the attachment number
+     * @param int|decimal-int-string $id the attachment number
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the attachment
@@ -47,7 +49,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
-            '/attachments/' . urlencode(strval($id)) . '.json',
+            '/attachments/' . Identifier::forResource($id) . '.json',
         ));
 
         return $this->getJsonArrayOrThrow();
@@ -63,6 +65,7 @@ final class Attachment extends AbstractApi
      *                             - filename: filename of the attachment
      *                             - description: new description of the attachment
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws SerializerException if $params contains invalid values
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
@@ -81,7 +84,7 @@ final class Attachment extends AbstractApi
         // @see https://www.redmine.org/projects/redmine/wiki/Rest_Attachments#PATCH
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'PUT',
-            '/attachments/' . $id . '.json',
+            '/attachments/' . Identifier::forResource($id) . '.json',
             JsonSerializer::createFromArray(['attachment' => $params])->getEncoded(),
         ));
 
@@ -93,8 +96,9 @@ final class Attachment extends AbstractApi
     /**
      * Get attachment content as a binary file.
      *
-     * @param int $id the attachment number
+     * @param int|decimal-int-string $id the attachment number
      *
+     * @throws InvalidParameterException if $id is not a valid ID
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return string the attachment content
@@ -103,7 +107,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeRequest(
             'GET',
-            '/attachments/download/' . urlencode(strval($id)),
+            '/attachments/download/' . Identifier::forResource($id),
         ));
 
         $this->throwOnUnexpectedStatusCode(200);
@@ -144,7 +148,9 @@ final class Attachment extends AbstractApi
      *
      * @see https://www.redmine.org/projects/redmine/wiki/Rest_Attachments#DELETE
      *
-     * @param int $id id of the attachment
+     * @param int|decimal-int-string $id id of the attachment
+     *
+     * @throws InvalidParameterException if $id is not a valid ID
      *
      * @return string empty string on success
      */
@@ -152,7 +158,7 @@ final class Attachment extends AbstractApi
     {
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeXmlRequest(
             'DELETE',
-            '/attachments/' . urlencode(strval($id)) . '.xml',
+            '/attachments/' . Identifier::forResource($id) . '.xml',
         ));
 
         $body = $this->lastResponse->getContent();

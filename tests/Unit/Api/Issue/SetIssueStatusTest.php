@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
 use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Issue::class)]
@@ -84,4 +85,16 @@ final class SetIssueStatusTest extends TestCase
         $api->setIssueStatus(5, 'Missing');
     }
 
+    public function testSetIssueStatusWithInvalidIdThrowsExceptionBeforeTheStatusLookup(): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage('0 is not a valid ID.');
+
+        $api->setIssueStatus(0, 'Status Name');
+    }
 }

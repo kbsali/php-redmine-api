@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Issue;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 
 #[CoversClass(Issue::class)]
@@ -116,5 +118,29 @@ final class AttachManyTest extends TestCase
 
 
         $api->attachMany(5, []);
+    }
+
+    #[DataProvider('getInvalidValuesForAttachManyData')]
+    public function testAttachManyWithInvalidValueThrowsException(mixed $id, mixed $attachments, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Issue::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->attachMany($id, $attachments);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForAttachManyData(): \Iterator
+    {
+        yield 'path' => ['../users/5', [['token' => 'abc']], '\'../users/5\' is not a valid ID.'];
+        yield 'exponent' => ['1e2', [['token' => 'abc']], '\'1e2\' is not a valid ID.'];
+        yield 'zero' => [0, [['token' => 'abc']], '0 is not a valid ID.'];
     }
 }

@@ -14,6 +14,7 @@ use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
 use Redmine\Tests\Fixtures\TestDataProvider;
+use SimpleXMLElement;
 
 #[CoversClass(IssueCategory::class)]
 final class ListNamesByProjectTest extends TestCase
@@ -127,7 +128,7 @@ final class ListNamesByProjectTest extends TestCase
         $api = IssueCategory::fromHttpClient($this->createStub(HttpClient::class));
 
         $this->expectException(InvalidParameterException::class);
-        $this->expectExceptionMessage('Redmine\Api\IssueCategory::listNamesByProject(): Argument #1 ($projectIdentifier) must be of type int or string');
+        $this->expectExceptionMessage('is not a valid project ID or identifier.');
 
         $api->listNamesByProject($projectIdentifier);
     }
@@ -168,5 +169,76 @@ final class ListNamesByProjectTest extends TestCase
         }
 
         $this->assertSame([1 => 'Category 1'], $api->listNamesByProject(5));
+    }
+
+    #[DataProvider('getInvalidValuesForListNamesByProjectData')]
+    public function testListNamesByProjectWithInvalidValueThrowsException(mixed $projectIdentifier, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->listNamesByProject($projectIdentifier);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForListNamesByProjectData(): \Iterator
+    {
+        yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
+    }
+
+    #[DataProvider('getValuesWithStringFormForListNamesByProjectData')]
+    public function testListNamesByProjectAcceptsValuesByTheirStringForm(mixed $projectIdentifier): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            ['GET', '/projects/5/issue_categories.json', 'application/json', '', 200, 'application/json', '{"issue_categories":[]}'],
+        );
+
+        $api = IssueCategory::fromHttpClient($client);
+
+        $this->assertSame([], $api->listNamesByProject($projectIdentifier));
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getValuesWithStringFormForListNamesByProjectData(): \Iterator
+    {
+        yield 'integral float' => [5.0];
+        yield 'element of a response' => [new SimpleXMLElement('<id>5</id>')];
+    }
+
+    #[DataProvider('getInvalidValuesWithTheCacheKeyOfAValidOneData')]
+    public function testListNamesByProjectRejectsInvalidValuesThatShareACacheKey(string $valid, mixed $invalid): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            ['GET', '/projects/' . $valid . '/issue_categories.json', 'application/json', '', 200, 'application/json', '{"issue_categories":[]}'],
+        );
+
+        $api = IssueCategory::fromHttpClient($client);
+        $api->listNamesByProject($valid);
+
+        $this->expectException(InvalidParameterException::class);
+
+        $api->listNamesByProject($invalid);
+    }
+
+    /**
+     * @return \Iterator<string, array{string, mixed}>
+     */
+    public static function getInvalidValuesWithTheCacheKeyOfAValidOneData(): \Iterator
+    {
+        yield 'negative number' => ['-1', -1];
+        yield 'fraction' => ['5', 5.5];
     }
 }

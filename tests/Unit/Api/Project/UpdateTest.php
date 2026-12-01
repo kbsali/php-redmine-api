@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Param;
 use Redmine\Api\Project;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
@@ -123,5 +124,32 @@ final class UpdateTest extends TestCase
         $api = Project::fromHttpClient($client);
 
         $this->assertSame('', $api->update(1, ['description' => Param::Clear]));
+    }
+
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $id, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Project::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($id, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'path' => ['../users/5', ['name' => 'name'], '\'../users/5\' is not a valid project ID or identifier.'];
+        yield 'query' => ['x?y', ['name' => 'name'], '\'x?y\' is not a valid project ID or identifier.'];
+        yield 'dots' => ['..', ['name' => 'name'], '\'..\' is not a valid project ID or identifier.'];
+        yield 'empty string' => ['', ['name' => 'name'], '\'\' is not a valid project ID or identifier.'];
+        yield 'false' => [false, ['name' => 'name'], 'bool is not a valid project ID or identifier.'];
+        yield 'empty array' => [[], ['name' => 'name'], 'array is not a valid project ID or identifier.'];
     }
 }

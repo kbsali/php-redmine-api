@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\Param;
 use Redmine\Api\User;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
 use Redmine\Tests\Fixtures\AssertingHttpClient;
@@ -17,10 +18,11 @@ use Redmine\Tests\Fixtures\AssertingHttpClient;
 final class UpdateTest extends TestCase
 {
     /**
-     * @param array<mixed> $parameters
+     * @param int|decimal-int-string|'current' $id
+     * @param array<mixed>                     $parameters
      */
     #[DataProvider('getUpdateData')]
-    public function testUpdateReturnsCorrectResponse(int $id, array $parameters, string $expectedPath, string $expectedBody, int $responseCode, string $response): void
+    public function testUpdateReturnsCorrectResponse(int|string $id, array $parameters, string $expectedPath, string $expectedBody, int $responseCode, string $response): void
     {
         $client = AssertingHttpClient::create(
             $this,
@@ -57,6 +59,22 @@ final class UpdateTest extends TestCase
                 <?xml version="1.0"?>
                 <user>
                     <id>5</id>
+                    <firstname>Raul</firstname>
+                </user>
+                XML,
+            204,
+            '',
+        ];
+        yield 'test with keyword current' => [
+            'current',
+            [
+                'firstname' => 'Raul',
+            ],
+            '/users/current.xml',
+            <<< XML
+                <?xml version="1.0"?>
+                <user>
+                    <id>current</id>
                     <firstname>Raul</firstname>
                 </user>
                 XML,
@@ -180,5 +198,32 @@ final class UpdateTest extends TestCase
         $api = User::fromHttpClient($client);
 
         $this->assertSame('', $api->update(1, ['firstname' => Param::Clear]));
+    }
+
+    #[DataProvider('getInvalidValuesForUpdateData')]
+    public function testUpdateWithInvalidValueThrowsException(mixed $id, mixed $params, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = User::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->update($id, $params);
+    }
+
+    /**
+     * @return \Iterator<string, mixed[]>
+     */
+    public static function getInvalidValuesForUpdateData(): \Iterator
+    {
+        yield 'path' => ['../projects/x', [], '\'../projects/x\' is not a valid user ID.'];
+        yield 'exponent' => ['1e2', [], '\'1e2\' is not a valid user ID.'];
+        yield 'keyword me' => ['me', [], '\'me\' is not a valid user ID.'];
+        yield 'empty string' => ['', [], '\'\' is not a valid user ID.'];
+        yield 'false' => [false, [], 'bool is not a valid user ID.'];
+        yield 'empty array' => [[], [], 'array is not a valid user ID.'];
     }
 }
