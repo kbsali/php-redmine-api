@@ -144,7 +144,9 @@ final class ListNamesTest extends TestCase
             $api->listNames();
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame('', $e->getResponse()->getContent());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame('', $errorResponse->getContent());
         }
 
         $this->assertSame([1 => 'Tracker 1'], $api->listNames());

@@ -96,7 +96,9 @@ final class ShowTest extends TestCase
             $api->show(5);
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame($responseCode, $e->getResponse()->getStatusCode());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame($responseCode, $errorResponse->getStatusCode());
             $this->assertNull($e->getPrevious());
         }
     }
@@ -138,7 +140,9 @@ final class ShowTest extends TestCase
             $api->show(5);
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame(200, $e->getResponse()->getStatusCode());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame(200, $errorResponse->getStatusCode());
             $this->assertInstanceOf(SerializerException::class, $e->getPrevious());
         }
     }

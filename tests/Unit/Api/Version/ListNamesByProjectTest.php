@@ -165,7 +165,9 @@ final class ListNamesByProjectTest extends TestCase
             $api->listNamesByProject(5);
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame('', $e->getResponse()->getContent());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame('', $errorResponse->getContent());
         }
 
         $this->assertSame([1 => 'Version 1'], $api->listNamesByProject(5));

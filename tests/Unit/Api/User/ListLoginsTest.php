@@ -231,7 +231,9 @@ final class ListLoginsTest extends TestCase
             $api->listLogins();
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame('', $e->getResponse()->getContent());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame('', $errorResponse->getContent());
         }
 
         $this->assertSame($assertData, $api->listLogins());
