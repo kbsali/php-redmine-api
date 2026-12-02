@@ -180,7 +180,7 @@ jobs:
 
       - name: Check Rector
         if: ${{ matrix.tool == 'rector' }}
-        run: composer run rector -- --dry-run --output-format=github
+        run: composer run rector -- --dry-run
 
   roave-bc-check:
     name: BC check
