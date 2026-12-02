@@ -55,7 +55,7 @@ final class FeatureContext implements Context
     #[\Behat\Hook\AfterScenario]
     public static function reset(AfterScenarioScope $scope): void
     {
-        self::$tracer->hook($scope);
+        self::getTracer()->hook($scope);
     }
 
     #[\Behat\Hook\AfterScenario]
@@ -73,8 +73,17 @@ final class FeatureContext implements Context
     #[\Behat\Hook\AfterSuite]
     public static function clean(AfterSuiteScope $scope): void
     {
-        self::$tracer->hook($scope);
+        self::getTracer()->hook($scope);
         self::$tracer = null;
+    }
+
+    private static function getTracer(): BehatHookTracer
+    {
+        if (!self::$tracer instanceof BehatHookTracer) {
+            throw new RuntimeException('The Behat hooks can only run while a Behat Suite is running.');
+        }
+
+        return self::$tracer;
     }
 
     private RedmineInstance $redmine;
@@ -108,7 +117,7 @@ final class FeatureContext implements Context
             throw new InvalidArgumentException('Redmine ' . $redmineVersion . ' is not supported.');
         }
 
-        $this->redmine = self::$tracer::getRedmineInstance($version, $rootPath, $redmineUrl);
+        $this->redmine = BehatHookTracer::getRedmineInstance($version, $rootPath, $redmineUrl);
     }
 
     /**
