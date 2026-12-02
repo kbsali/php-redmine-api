@@ -76,7 +76,9 @@ final class DownloadTest extends TestCase
             $api->download(5);
             $this->fail('Expected UnexpectedResponseException was not thrown.');
         } catch (UnexpectedResponseException $e) {
-            $this->assertSame($responseCode, $e->getResponse()->getStatusCode());
+            $errorResponse = $e->getResponse();
+            $this->assertInstanceOf(\Redmine\Http\Response::class, $errorResponse);
+            $this->assertSame($responseCode, $errorResponse->getStatusCode());
             $this->assertNull($e->getPrevious());
         }
     }
