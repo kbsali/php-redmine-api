@@ -19,18 +19,6 @@ parameters:
 			path: src/Redmine/Api/AbstractApi.php
 
 		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/AbstractApi.php
-
-		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Attachment.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -61,12 +49,6 @@ parameters:
 			path: src/Redmine/Api/Group.php
 
 		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
 			message: '#^Property Redmine\\Api\\Group\:\:\$groupNames \(array\<int, string\>\|null\) does not accept array\<int, mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -91,20 +73,8 @@ parameters:
 			path: src/Redmine/Api/Issue.php
 
 		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Issue.php
-
-		-
 			message: '#^Method Redmine\\Api\\IssueCategory\:\:listNamesByProject\(\) should return array\<int, string\> but returns mixed\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/IssueCategory.php
-
-		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/IssueCategory.php
 
@@ -139,12 +109,6 @@ parameters:
 			path: src/Redmine/Api/Project.php
 
 		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Project.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -158,12 +122,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/User.php
-
-		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/User.php
@@ -1025,9 +983,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Api/Wiki/UpdateTest.php
-
-		-
-			message: '#^Parameter \#2 \$queryParams of static method Redmine\\Serializer\\PathSerializer\:\:create\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Serializer/PathSerializerTest.php

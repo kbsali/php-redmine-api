@@ -12,7 +12,7 @@ use Stringable;
 final class PathSerializer implements Stringable
 {
     /**
-     * @param array<string> $queryParams
+     * @param array<mixed> $queryParams
      */
     public static function create(string $path, array $queryParams = []): self
     {
@@ -26,7 +26,7 @@ final class PathSerializer implements Stringable
     private string $path;
 
     /**
-     * @var array<string>
+     * @var array<mixed>
      */
     private array $queryParams;
 
