@@ -181,24 +181,6 @@ parameters:
 			path: tests/Behat/Bootstrap/FeatureContext.php
 
 		-
-			message: '#^Binary operation "\." between ''Error with property…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Cannot access offset ''property'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 22
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Cannot access offset ''value'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 20
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -355,12 +337,6 @@ parameters:
 			path: tests/Behat/Bootstrap/FeatureContext.php
 
 		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
 			message: '#^Parameter \#1 \$project of method Redmine\\Api\\IssueCategory\:\:create\(\) expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -454,12 +430,6 @@ parameters:
 			message: '#^Parameter \#2 \$watcherUserId of method Redmine\\Api\\Issue\:\:removeWatcher\(\) expects int\|decimal\-int\-string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 20
 			path: tests/Behat/Bootstrap/FeatureContext.php
 
 		-

@@ -14,7 +14,7 @@ trait TimeEntryContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 
@@ -35,7 +35,7 @@ trait TimeEntryContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 
