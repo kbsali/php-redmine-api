@@ -81,11 +81,8 @@ trait UserContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I update the user with id :id and the following data')]
-    public function iUpdateTheUserWithIdAndTheFollowingData($id, TableNode $table): void
+    public function iUpdateTheUserWithIdAndTheFollowingData(string $id, TableNode $table): void
     {
         $data = [];
 
@@ -98,22 +95,19 @@ trait UserContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($id, $data),
+            fn() => $api->update($this->toId($id), $data),
         );
     }
 
-    /**
-     * @param mixed $userId
-     */
     #[\Behat\Step\When('I remove the user with id :userId')]
-    public function iRemoveTheUserWithId($userId): void
+    public function iRemoveTheUserWithId(string $userId): void
     {
         /** @var User */
         $api = $this->getNativeCurlClient()->getApi('user');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($userId),
+            fn() => $api->remove($this->toId($userId)),
         );
     }
 }

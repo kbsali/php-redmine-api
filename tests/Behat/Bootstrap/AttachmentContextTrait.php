@@ -77,18 +77,15 @@ trait AttachmentContextTrait
         );
     }
 
-    /**
-     * @param mixed $attachmentId
-     */
     #[\Behat\Step\When('I remove the attachment with the id :attachmentId')]
-    public function iRemoveTheAttachmentWithTheId($attachmentId): void
+    public function iRemoveTheAttachmentWithTheId(string $attachmentId): void
     {
         /** @var Attachment */
         $api = $this->getNativeCurlClient()->getApi('attachment');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($attachmentId),
+            fn() => $api->remove($this->toId($attachmentId)),
         );
     }
 }

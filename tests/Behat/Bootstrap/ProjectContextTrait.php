@@ -151,11 +151,8 @@ trait ProjectContextTrait
         );
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I remove the project with identifier :identifier')]
-    public function iRemoveTheProjectWithIdentifier($identifier): void
+    public function iRemoveTheProjectWithIdentifier(string $identifier): void
     {
         /** @var Project */
         $api = $this->getNativeCurlClient()->getApi('project');

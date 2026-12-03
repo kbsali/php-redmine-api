@@ -9,11 +9,8 @@ use Redmine\Api\Membership;
 
 trait MembershipContextTrait
 {
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I create a membership to project with identifier :identifier and the following data')]
-    public function iCreateAMembershipToProjectWithIdentifierAndTheFollowingData($identifier, TableNode $table): void
+    public function iCreateAMembershipToProjectWithIdentifierAndTheFollowingData(string $identifier, TableNode $table): void
     {
         $data = [];
 
@@ -34,11 +31,8 @@ trait MembershipContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I update the membership with id :id and the following data')]
-    public function iUpdateTheMembershipWithIdAndTheFollowingData($id, TableNode $table): void
+    public function iUpdateTheMembershipWithIdAndTheFollowingData(string $id, TableNode $table): void
     {
         $data = [];
 
@@ -55,38 +49,31 @@ trait MembershipContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($id, $data),
+            fn() => $api->update($this->toId($id), $data),
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I remove the membership with id :id')]
-    public function iRemoveTheMembershipWithId($id): void
+    public function iRemoveTheMembershipWithId(string $id): void
     {
         /** @var Membership */
         $api = $this->getNativeCurlClient()->getApi('membership');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($id),
+            fn() => $api->remove($this->toId($id)),
         );
     }
 
-    /**
-     * @param mixed $userId
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I remove the user with id :userId from the project with identifier :identifier')]
-    public function iRemoveTheUserWithIdFromTheProjectWithIdentifier($userId, $identifier): void
+    public function iRemoveTheUserWithIdFromTheProjectWithIdentifier(string $userId, string $identifier): void
     {
         /** @var Membership */
         $api = $this->getNativeCurlClient()->getApi('membership');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->removeMember($identifier, (int) $userId),
+            fn() => $api->removeMember($identifier, $this->toId($userId)),
         );
     }
 }

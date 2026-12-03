@@ -27,33 +27,27 @@ trait IssueRelationContextTrait
         );
     }
 
-    /**
-     * @param mixed $relationId
-     */
     #[\Behat\Step\When('I show the issue relation with the id :relationId')]
-    public function iShowTheIssueRelationWithTheId($relationId): void
+    public function iShowTheIssueRelationWithTheId(string $relationId): void
     {
         /** @var IssueRelation */
         $api = $this->getNativeCurlClient()->getApi('issue_relation');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->show($relationId),
+            fn() => $api->show($this->toId($relationId)),
         );
     }
 
-    /**
-     * @param mixed $relationId
-     */
     #[\Behat\Step\When('I delete the issue relation with the id :relationId')]
-    public function iDeleteTheIssueRelationWithTheId($relationId): void
+    public function iDeleteTheIssueRelationWithTheId(string $relationId): void
     {
         /** @var IssueRelation */
         $api = $this->getNativeCurlClient()->getApi('issue_relation');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($relationId),
+            fn() => $api->remove($this->toId($relationId)),
         );
     }
 }

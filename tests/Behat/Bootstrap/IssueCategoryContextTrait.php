@@ -9,11 +9,8 @@ use Redmine\Api\IssueCategory;
 
 trait IssueCategoryContextTrait
 {
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\Given('I create :count issue categories for project identifier :identifier')]
-    public function iCreateIssueCategoriesForProjectIdentifier(int $count, $identifier): void
+    public function iCreateIssueCategoriesForProjectIdentifier(int $count, string $identifier): void
     {
         while ($count > 0) {
             $this->iCreateAnIssueCategoryForProjectIdentifierAndWithTheName(
@@ -25,12 +22,8 @@ trait IssueCategoryContextTrait
         }
     }
 
-    /**
-     * @param mixed $identifier
-     * @param mixed $name
-     */
     #[\Behat\Step\When('I create an issue category for project identifier :identifier and with the name :name')]
-    public function iCreateAnIssueCategoryForProjectIdentifierAndWithTheName($identifier, $name): void
+    public function iCreateAnIssueCategoryForProjectIdentifierAndWithTheName(string $identifier, string $name): void
     {
         $table = new TableNode([
             ['property', 'value'],
@@ -40,11 +33,8 @@ trait IssueCategoryContextTrait
         $this->iCreateAnIssueCategoryForProjectIdentifierAndWithTheFollowingData($identifier, $table);
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I create an issue category for project identifier :identifier and with the following data')]
-    public function iCreateAnIssueCategoryForProjectIdentifierAndWithTheFollowingData($identifier, TableNode $table): void
+    public function iCreateAnIssueCategoryForProjectIdentifierAndWithTheFollowingData(string $identifier, TableNode $table): void
     {
         $data = [];
 
@@ -61,11 +51,8 @@ trait IssueCategoryContextTrait
         );
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I list all issue categories for project identifier :identifier')]
-    public function iListAllIssueCategoriesForProjectIdentifier($identifier): void
+    public function iListAllIssueCategoriesForProjectIdentifier(string $identifier): void
     {
         /** @var IssueCategory */
         $api = $this->getNativeCurlClient()->getApi('issue_category');
@@ -76,11 +63,8 @@ trait IssueCategoryContextTrait
         );
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I list all issue category names for project identifier :identifier')]
-    public function iListAllIssueCategoryNamesForProjectIdentifier($identifier): void
+    public function iListAllIssueCategoryNamesForProjectIdentifier(string $identifier): void
     {
         /** @var IssueCategory */
         $api = $this->getNativeCurlClient()->getApi('issue_category');
@@ -91,26 +75,20 @@ trait IssueCategoryContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I show the issue category with id :id')]
-    public function iShowTheIssueCategoryWithId($id): void
+    public function iShowTheIssueCategoryWithId(string $id): void
     {
         /** @var IssueCategory */
         $api = $this->getNativeCurlClient()->getApi('issue_category');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->show($id),
+            fn() => $api->show($this->toId($id)),
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I update the issue category with id :id and the following data')]
-    public function iUpdateTheIssueCategoryWithIdAndTheFollowingData($id, TableNode $table): void
+    public function iUpdateTheIssueCategoryWithIdAndTheFollowingData(string $id, TableNode $table): void
     {
         $data = [];
 
@@ -123,22 +101,19 @@ trait IssueCategoryContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($id, $data),
+            fn() => $api->update($this->toId($id), $data),
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I remove the issue category with id :id')]
-    public function iRemoveTheIssueCategoryWithId($id): void
+    public function iRemoveTheIssueCategoryWithId(string $id): void
     {
         /** @var IssueCategory */
         $api = $this->getNativeCurlClient()->getApi('issue_category');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($id),
+            fn() => $api->remove($this->toId($id)),
         );
     }
 }

@@ -23,11 +23,8 @@ trait IssueContextTrait
         );
     }
 
-    /**
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I update the issue with id :issueId and the following data')]
-    public function iUpdateTheIssueWithIdAndTheFollowingData($issueId, TableNode $table): void
+    public function iUpdateTheIssueWithIdAndTheFollowingData(string $issueId, TableNode $table): void
     {
         $data = $this->prepareIssueData($table);
 
@@ -36,22 +33,19 @@ trait IssueContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($issueId, $data),
+            fn() => $api->update($this->toId($issueId), $data),
         );
     }
 
-    /**
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I show the issue with id :issueId')]
-    public function iShowTheIssueWithId($issueId): void
+    public function iShowTheIssueWithId(string $issueId): void
     {
         /** @var Issue */
         $api = $this->getNativeCurlClient()->getApi('issue');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->show($issueId),
+            fn() => $api->show($this->toId($issueId)),
         );
     }
 
@@ -69,65 +63,51 @@ trait IssueContextTrait
         );
     }
 
-    /**
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I show the issue with id :issueId including journals')]
-    public function iShowTheIssueWithIdIncludingJournals($issueId): void
+    public function iShowTheIssueWithIdIncludingJournals(string $issueId): void
     {
         /** @var Issue */
         $api = $this->getNativeCurlClient()->getApi('issue');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->show($issueId, ['include' => 'journals']),
+            fn() => $api->show($this->toId($issueId), ['include' => 'journals']),
         );
     }
 
-    /**
-     * @param mixed $userId
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I add the user id :userId as a watcher to the issue with id :issueId')]
-    public function iAddTheUserIdAsAWatcherToTheIssueWithId($userId, $issueId): void
+    public function iAddTheUserIdAsAWatcherToTheIssueWithId(string $userId, string $issueId): void
     {
         /** @var Issue */
         $api = $this->getNativeCurlClient()->getApi('issue');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->addWatcher($issueId, $userId),
+            fn() => $api->addWatcher($this->toId($issueId), $this->toId($userId)),
         );
     }
 
-    /**
-     * @param mixed $userId
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I remove the user id :userId as a watcher from the issue with id :issueId')]
-    public function iRemoveTheUserIdAsAWatcherFromTheIssueWithId($userId, $issueId): void
+    public function iRemoveTheUserIdAsAWatcherFromTheIssueWithId(string $userId, string $issueId): void
     {
         /** @var Issue */
         $api = $this->getNativeCurlClient()->getApi('issue');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->removeWatcher($issueId, $userId),
+            fn() => $api->removeWatcher($this->toId($issueId), $this->toId($userId)),
         );
     }
 
-    /**
-     * @param mixed $issueId
-     */
     #[\Behat\Step\When('I remove the issue with id :issueId')]
-    public function iRemoveTheIssueWithId($issueId): void
+    public function iRemoveTheIssueWithId(string $issueId): void
     {
         /** @var Issue */
         $api = $this->getNativeCurlClient()->getApi('issue');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($issueId),
+            fn() => $api->remove($this->toId($issueId)),
         );
     }
 

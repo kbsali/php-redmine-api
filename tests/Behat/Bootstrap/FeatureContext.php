@@ -120,19 +120,25 @@ final class FeatureContext implements Context
         $this->redmine = BehatHookTracer::getRedmineInstance($version, $rootPath, $redmineUrl);
     }
 
-    /**
-     * @param mixed $clientName
-     */
     #[\Behat\Step\Given('I have a :clientName client')]
-    public function iHaveAClient($clientName): void
+    public function iHaveAClient(string $clientName): void
     {
         $this->client = $this->createClient($clientName);
     }
 
     /**
-     * @param mixed $clientName
+     * Behat passes the IDs of a step as strings, the API methods expect an int or a string of digits.
      */
-    private function createClient($clientName): NativeCurlClient
+    private function toId(string $id): int
+    {
+        if (preg_match('/\A[1-9][0-9]*\z/', $id) !== 1) {
+            throw new InvalidArgumentException('"' . $id . '" is not an ID.');
+        }
+
+        return (int) $id;
+    }
+
+    private function createClient(string $clientName): NativeCurlClient
     {
         if ($clientName !== 'NativeCurlClient') {
             throw new InvalidArgumentException('Client ' . $clientName . ' is not supported.');

@@ -104,50 +104,39 @@ trait GroupContextTrait
         );
     }
 
-    /**
-     * @param mixed $userId
-     * @param mixed $groupId
-     */
     #[\Behat\Step\When('I add the user with id :userId to the group with id :groupId')]
-    public function iAddTheUserWithIdToTheGroupWithId($userId, $groupId): void
+    public function iAddTheUserWithIdToTheGroupWithId(string $userId, string $groupId): void
     {
         /** @var Group */
         $api = $this->getNativeCurlClient()->getApi('group');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->addUser($groupId, $userId),
+            fn() => $api->addUser($this->toId($groupId), $this->toId($userId)),
         );
     }
 
-    /**
-     * @param mixed $userId
-     * @param mixed $groupId
-     */
     #[\Behat\Step\When('I remove the user with id :userId from the group with id :groupId')]
-    public function iRemoveTheUserWithIdFromTheGroupWithId($userId, $groupId): void
+    public function iRemoveTheUserWithIdFromTheGroupWithId(string $userId, string $groupId): void
     {
         /** @var Group */
         $api = $this->getNativeCurlClient()->getApi('group');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->removeUser($groupId, $userId),
+            fn() => $api->removeUser($this->toId($groupId), $this->toId($userId)),
         );
     }
 
-    /**
-     * @param mixed $groupId
-     */
     #[\Behat\Step\When('I remove the group with id :groupId')]
-    public function iRemoveTheGroupWithId($groupId): void
+    public function iRemoveTheGroupWithId(string $groupId): void
     {
         /** @var Group */
         $api = $this->getNativeCurlClient()->getApi('group');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($groupId),
+            fn() => $api->remove($this->toId($groupId)),
         );
     }
 }
