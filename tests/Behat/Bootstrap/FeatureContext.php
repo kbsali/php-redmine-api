@@ -302,7 +302,10 @@ final class FeatureContext implements Context
     #[\Behat\Step\Then('the returned data contains :count items')]
     public function theReturnedDataContainsItems(int $count): void
     {
-        TestCase::assertCount($count, $this->getLastReturn());
+        $return = $this->getLastReturn();
+
+        TestCase::assertIsArray($return);
+        TestCase::assertCount($count, $return);
     }
 
     #[\Behat\Step\Then('the returned data contains the following data')]
@@ -381,6 +384,8 @@ final class FeatureContext implements Context
     {
         $value = $this->getItemFromArray($this->getLastReturnAsArray(), $property);
 
+        TestCase::assertIsArray($value);
+
         $properties = array_keys($value);
 
         TestCase::assertSame($string->getStrings(), $properties);
@@ -440,7 +445,7 @@ final class FeatureContext implements Context
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (! array_key_exists($segment, $array)) {
+            if (! is_array($array) || ! array_key_exists($segment, $array)) {
                 return null;
             }
 

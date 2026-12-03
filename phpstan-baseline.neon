@@ -175,24 +175,6 @@ parameters:
 			path: src/Redmine/Serializer/XmlSerializer.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Parameter \#2 \$array of function array_key_exists expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Behat/Bootstrap/FeatureContext.php
-
-		-
 			message: '#^Parameter \#1 \$expectedJson of method PHPUnit\\Framework\\Assert\:\:assertJsonStringEqualsJsonString\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
