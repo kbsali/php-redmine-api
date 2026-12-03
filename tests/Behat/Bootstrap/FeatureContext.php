@@ -449,7 +449,7 @@ final class FeatureContext implements Context
      */
     private function assertTableNodeIsSameAsArray(TableNode $table, array $data): void
     {
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             TestCase::assertArrayHasKey($row['property'], $data, 'Possible keys are: ' . implode(', ', array_keys($data)));
 
             $value = $data[$row['property']];

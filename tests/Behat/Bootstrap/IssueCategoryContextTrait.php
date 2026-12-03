@@ -48,7 +48,7 @@ trait IssueCategoryContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 
@@ -114,7 +114,7 @@ trait IssueCategoryContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 

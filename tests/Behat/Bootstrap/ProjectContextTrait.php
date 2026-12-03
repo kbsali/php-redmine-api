@@ -26,7 +26,7 @@ trait ProjectContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 
@@ -90,7 +90,7 @@ trait ProjectContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $data[$row['property']] = $row['value'];
         }
 

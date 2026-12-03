@@ -138,7 +138,7 @@ trait IssueContextTrait
     {
         $data = [];
 
-        foreach ($table as $row) {
+        foreach ($table->getHash() as $row) {
             $key = $row['property'];
             $value = $row['value'];
 
