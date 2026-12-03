@@ -71,12 +71,8 @@ trait WikiContextTrait
         );
     }
 
-    /**
-     * @param mixed $pageName
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I remove the wiki page with name :pageName and project identifier :identifier')]
-    public function iRemoveTheWikiPageWithNameAndProjectIdentifier($pageName, $identifier): void
+    public function iRemoveTheWikiPageWithNameAndProjectIdentifier(string $pageName, string $identifier): void
     {
         /** @var Wiki */
         $api = $this->getNativeCurlClient()->getApi('wiki');

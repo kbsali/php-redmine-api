@@ -120,19 +120,25 @@ final class FeatureContext implements Context
         $this->redmine = BehatHookTracer::getRedmineInstance($version, $rootPath, $redmineUrl);
     }
 
-    /**
-     * @param mixed $clientName
-     */
     #[\Behat\Step\Given('I have a :clientName client')]
-    public function iHaveAClient($clientName): void
+    public function iHaveAClient(string $clientName): void
     {
         $this->client = $this->createClient($clientName);
     }
 
     /**
-     * @param mixed $clientName
+     * Behat passes the IDs of a step as strings, the API methods expect an int or a string of digits.
      */
-    private function createClient($clientName): NativeCurlClient
+    private function toId(string $id): int
+    {
+        if (preg_match('/\A[1-9][0-9]*\z/', $id) !== 1) {
+            throw new InvalidArgumentException('"' . $id . '" is not an ID.');
+        }
+
+        return (int) $id;
+    }
+
+    private function createClient(string $clientName): NativeCurlClient
     {
         if ($clientName !== 'NativeCurlClient') {
             throw new InvalidArgumentException('Client ' . $clientName . ' is not supported.');
@@ -296,7 +302,10 @@ final class FeatureContext implements Context
     #[\Behat\Step\Then('the returned data contains :count items')]
     public function theReturnedDataContainsItems(int $count): void
     {
-        TestCase::assertCount($count, $this->getLastReturn());
+        $return = $this->getLastReturn();
+
+        TestCase::assertIsArray($return);
+        TestCase::assertCount($count, $return);
     }
 
     #[\Behat\Step\Then('the returned data contains the following data')]
@@ -375,6 +384,8 @@ final class FeatureContext implements Context
     {
         $value = $this->getItemFromArray($this->getLastReturnAsArray(), $property);
 
+        TestCase::assertIsArray($value);
+
         $properties = array_keys($value);
 
         TestCase::assertSame($string->getStrings(), $properties);
@@ -434,7 +445,7 @@ final class FeatureContext implements Context
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (! array_key_exists($segment, $array)) {
+            if (! is_array($array) || ! array_key_exists($segment, $array)) {
                 return null;
             }
 

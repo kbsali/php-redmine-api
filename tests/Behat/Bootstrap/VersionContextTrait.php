@@ -51,11 +51,8 @@ trait VersionContextTrait
         );
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I list all versions for project identifier :identifier')]
-    public function iListAllVersionsForProjectIdentifier($identifier): void
+    public function iListAllVersionsForProjectIdentifier(string $identifier): void
     {
         /** @var Version */
         $api = $this->getNativeCurlClient()->getApi('version');
@@ -66,11 +63,8 @@ trait VersionContextTrait
         );
     }
 
-    /**
-     * @param mixed $identifier
-     */
     #[\Behat\Step\When('I list all version names for project identifier :identifier')]
-    public function iListAllVersionNamesForProjectIdentifier($identifier): void
+    public function iListAllVersionNamesForProjectIdentifier(string $identifier): void
     {
         /** @var Version */
         $api = $this->getNativeCurlClient()->getApi('version');
@@ -81,11 +75,8 @@ trait VersionContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I update the version with id :id and the following data')]
-    public function iUpdateTheVersionWithIdAndTheFollowingData($id, TableNode $table): void
+    public function iUpdateTheVersionWithIdAndTheFollowingData(string $id, TableNode $table): void
     {
         $data = [];
 
@@ -98,22 +89,19 @@ trait VersionContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($id, $this->replaceClearMarker($data)),
+            fn() => $api->update($this->toId($id), $this->replaceClearMarker($data)),
         );
     }
 
-    /**
-     * @param mixed $versionId
-     */
     #[\Behat\Step\When('I remove the version with id :versionId')]
-    public function iRemoveTheVersionWithId($versionId): void
+    public function iRemoveTheVersionWithId(string $versionId): void
     {
         /** @var Version */
         $api = $this->getNativeCurlClient()->getApi('version');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($versionId),
+            fn() => $api->remove($this->toId($versionId)),
         );
     }
 }

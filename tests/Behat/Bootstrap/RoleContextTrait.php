@@ -56,18 +56,15 @@ trait RoleContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I show the role with id :id')]
-    public function iShowTheRoleWithId($id): void
+    public function iShowTheRoleWithId(string $id): void
     {
         /** @var Role */
         $api = $this->getNativeCurlClient()->getApi('role');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->show($id),
+            fn() => $api->show($this->toId($id)),
         );
     }
 }

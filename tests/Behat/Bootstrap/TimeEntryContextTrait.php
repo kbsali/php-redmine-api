@@ -27,11 +27,8 @@ trait TimeEntryContextTrait
         );
     }
 
-    /**
-     * @param mixed $id
-     */
     #[\Behat\Step\When('I update the time entry with id :id and the following data')]
-    public function iUpdateTheTimeEntryWithIdAndTheFollowingData($id, TableNode $table): void
+    public function iUpdateTheTimeEntryWithIdAndTheFollowingData(string $id, TableNode $table): void
     {
         $data = [];
 
@@ -44,7 +41,7 @@ trait TimeEntryContextTrait
 
         $this->registerClientCall(
             $api,
-            fn() => $api->update($id, $this->replaceClearMarker($data)),
+            fn() => $api->update($this->toId($id), $this->replaceClearMarker($data)),
         );
     }
 
@@ -60,18 +57,15 @@ trait TimeEntryContextTrait
         );
     }
 
-    /**
-     * @param mixed $activityId
-     */
     #[\Behat\Step\When('I remove the time entry with id :activityId')]
-    public function iRemoveTheTimeEntryWithId($activityId): void
+    public function iRemoveTheTimeEntryWithId(string $activityId): void
     {
         /** @var TimeEntry */
         $api = $this->getNativeCurlClient()->getApi('time_entry');
 
         $this->registerClientCall(
             $api,
-            fn() => $api->remove($activityId),
+            fn() => $api->remove($this->toId($activityId)),
         );
     }
 }
