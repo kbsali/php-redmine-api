@@ -1,6 +1,5 @@
 includes:
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
-    - phpstan-baseline.neon
 
 parameters:
     level: 9
