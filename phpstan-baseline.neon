@@ -175,24 +175,6 @@ parameters:
 			path: src/Redmine/Serializer/XmlSerializer.php
 
 		-
-			message: '#^Parameter \#1 \$expectedJson of method PHPUnit\\Framework\\Assert\:\:assertJsonStringEqualsJsonString\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Fixtures/AssertingHttpClient.php
-
-		-
-			message: '#^Parameter \#1 \$expectedXml of method PHPUnit\\Framework\\Assert\:\:assertXmlStringEqualsXmlString\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Fixtures/AssertingHttpClient.php
-
-		-
-			message: '#^Parameter \#1 \$method of method Redmine\\Tests\\Fixtures\\AssertingHttpClient\:\:assertRequestData\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Fixtures/AssertingHttpClient.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Attachment\:\:download\(\) expects int\|decimal\-int\-string, mixed given\.$#'
 			identifier: argument.type
 			count: 1

@@ -105,7 +105,7 @@ final class ListLoginsTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['users' => $usersRequest1]),
+                json_encode(['users' => $usersRequest1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -114,7 +114,7 @@ final class ListLoginsTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['users' => $usersRequest2]),
+                json_encode(['users' => $usersRequest2], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -123,7 +123,7 @@ final class ListLoginsTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['users' => $usersRequest3]),
+                json_encode(['users' => $usersRequest3], JSON_THROW_ON_ERROR),
             ],
         );
 
@@ -192,7 +192,7 @@ final class ListLoginsTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['users' => $request1]),
+                json_encode(['users' => $request1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -210,7 +210,7 @@ final class ListLoginsTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['users' => $request1]),
+                json_encode(['users' => $request1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
