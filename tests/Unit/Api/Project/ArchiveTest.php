@@ -67,6 +67,7 @@ final class ArchiveTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type (the value is invalid on purpose)
         $api->archive($id);
     }
 
@@ -94,6 +95,7 @@ final class ArchiveTest extends TestCase
 
         $api = Project::fromHttpClient($client);
 
+        // @phpstan-ignore argument.type (the value is accepted by its string form on purpose)
         $this->assertTrue($api->archive($projectIdentifier));
     }
 

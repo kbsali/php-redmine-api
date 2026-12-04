@@ -67,6 +67,7 @@ final class UnarchiveTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type (the value is invalid on purpose)
         $api->unarchive($id);
     }
 
@@ -94,6 +95,7 @@ final class UnarchiveTest extends TestCase
 
         $api = Project::fromHttpClient($client);
 
+        // @phpstan-ignore argument.type (the value is accepted by its string form on purpose)
         $this->assertTrue($api->unarchive($projectIdentifier));
     }
 

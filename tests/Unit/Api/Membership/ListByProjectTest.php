@@ -83,6 +83,7 @@ final class ListByProjectTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage('is not a valid project ID or identifier.');
 
+        // @phpstan-ignore argument.type (the value is invalid on purpose)
         $api->listByProject($projectIdentifier);
     }
 
@@ -124,6 +125,7 @@ final class ListByProjectTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type (the value is invalid on purpose)
         $api->listByProject($projectIdentifier);
     }
 
@@ -147,6 +149,7 @@ final class ListByProjectTest extends TestCase
 
         $api = Membership::fromHttpClient($client);
 
+        // @phpstan-ignore argument.type (the value is accepted by its string form on purpose)
         $this->assertSame(['memberships' => []], $api->listByProject($projectIdentifier));
     }
 

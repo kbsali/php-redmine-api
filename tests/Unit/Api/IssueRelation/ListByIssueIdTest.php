@@ -105,6 +105,7 @@ final class ListByIssueIdTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type (the value is invalid on purpose)
         $api->listByIssueId($issueId);
     }
 

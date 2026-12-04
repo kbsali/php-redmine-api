@@ -15,14 +15,19 @@ use Redmine\Http\Response;
  * Asserting http client.
  *
  * The reqeust method of this client class can be configured with asserting requests and responses.
+ *
+ * A data set lists the arguments of assertRequestData() in their order.
+ *
+ * @phpstan-type DataSet array{0: string, 1: string, 2: string, 3?: string, 4?: int, 5?: string, 6?: string}
+ * @phpstan-type RequestData array{method: string, path: string, contentType: string, content: string, responseCode: int, responseContentType: string, responseContent: string}
  */
 final class AssertingHttpClient implements HttpClient
 {
     /**
-     * @param array<mixed> $dataSet
-     * @param array<array<mixed>> $dataSets
+     * @param DataSet $dataSet
+     * @param DataSet ...$dataSets
      */
-    public static function create(TestCase $testCase, array $dataSet, ...$dataSets): self
+    public static function create(TestCase $testCase, array $dataSet, array ...$dataSets): self
     {
         $dataSets = array_merge([$dataSet], $dataSets);
 
@@ -40,7 +45,7 @@ final class AssertingHttpClient implements HttpClient
     }
 
     /**
-     * @var array<mixed>
+     * @var list<RequestData>
      */
     private array $fifoStack = [];
 

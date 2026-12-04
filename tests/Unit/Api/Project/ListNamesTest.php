@@ -105,7 +105,7 @@ final class ListNamesTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['projects' => $projectsRequest1]),
+                json_encode(['projects' => $projectsRequest1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -114,7 +114,7 @@ final class ListNamesTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['projects' => $projectsRequest2]),
+                json_encode(['projects' => $projectsRequest2], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -123,7 +123,7 @@ final class ListNamesTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['projects' => $projectsRequest3]),
+                json_encode(['projects' => $projectsRequest3], JSON_THROW_ON_ERROR),
             ],
         );
 
@@ -192,7 +192,7 @@ final class ListNamesTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['projects' => $request1]),
+                json_encode(['projects' => $request1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
@@ -210,7 +210,7 @@ final class ListNamesTest extends TestCase
                 '',
                 200,
                 'application/json',
-                json_encode(['projects' => $request1]),
+                json_encode(['projects' => $request1], JSON_THROW_ON_ERROR),
             ],
             [
                 'GET',
