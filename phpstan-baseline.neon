@@ -19,40 +19,10 @@ parameters:
 			path: src/Redmine/Api/AbstractApi.php
 
 		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Issue.php
-
-		-
-			message: '#^Cannot access offset ''project'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Issue.php
-
-		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/Issue.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Redmine/Api/Membership.php
-
-		-
-			message: '#^Cannot access offset ''user'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Membership.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Membership\:\:remove\(\) expects int\|decimal\-int\-string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Membership.php
 
 		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'

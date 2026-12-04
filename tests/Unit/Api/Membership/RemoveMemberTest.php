@@ -95,6 +95,37 @@ final class RemoveMemberTest extends TestCase
         $this->assertFalse($api->removeMember(1, 2));
     }
 
+    #[DataProvider('getMalformedMemberships')]
+    public function testRemoveMemberSkipsMalformedMemberships(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'GET',
+                '/projects/1/memberships.json',
+                'application/json',
+                '',
+                200,
+                'application/json',
+                $response,
+            ],
+        );
+
+        $api = Membership::fromHttpClient($client);
+
+        $this->assertFalse($api->removeMember(1, 2));
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getMalformedMemberships(): \Iterator
+    {
+        yield 'membership is no object' => ['{"memberships":[5]}'];
+        yield 'id is no integer' => ['{"memberships":[{"id":"5","user":{"id":2}}]}'];
+        yield 'user is no object' => ['{"memberships":[{"id":5,"user":2}]}'];
+    }
+
     public function testRemoveMemberReturnsFalseIfMemberlistIsMissing(): void
     {
         $client = AssertingHttpClient::create(
