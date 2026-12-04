@@ -130,24 +130,21 @@ final class User extends AbstractApi
      * @param int|string   $id     the user id or `current` for retrieving the user whose credentials are used
      * @param array<mixed> $params extra associated data
      *
-     * @throws InvalidParameterException if $id is neither a valid ID nor `current`
+     * @throws InvalidParameterException if $id is neither a valid ID nor `current` or `include` is neither a string nor an array of strings and integers
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the user
      */
     public function show($id, array $params = []): array
     {
+        $include = isset($params['include']) ? $this->getIncludeParam($params['include']) : [];
+
+        if (is_string($include)) {
+            $include = explode(',', $include);
+        }
+
         // set default ones
-        $params['include'] = array_unique(
-            array_merge(
-                $params['include'] ?? [],
-                [
-                    'memberships',
-                    'groups',
-                ],
-            ),
-        );
-        $params['include'] = implode(',', $params['include']);
+        $params['include'] = implode(',', array_unique(array_merge($include, ['memberships', 'groups'])));
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',

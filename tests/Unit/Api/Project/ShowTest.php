@@ -72,6 +72,15 @@ final class ShowTest extends TestCase
             '["API Response"]',
             ['API Response'],
         ];
+        yield 'test include parameter as array with an integer' => [
+            'test',
+            [
+                'include' => ['trackers', 5],
+            ],
+            '/projects/test.json?include=trackers%2C5',
+            '["API Response"]',
+            ['API Response'],
+        ];
         yield 'test include parameter as string will be ignored' => [
             'test',
             [
@@ -191,5 +200,32 @@ final class ShowTest extends TestCase
         yield 'path' => ['../users/5', '\'../users/5\' is not a valid project ID or identifier.'];
         yield 'query' => ['x?y', '\'x?y\' is not a valid project ID or identifier.'];
         yield 'dots' => ['..', '\'..\' is not a valid project ID or identifier.'];
+    }
+
+    #[DataProvider('getInvalidIncludeData')]
+    public function testShowWithInvalidIncludeThrowsException(mixed $include, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Project::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $api->show(5, ['include' => $include]);
+    }
+
+    /**
+     * @return \Iterator<string, array{mixed, string}>
+     */
+    public static function getInvalidIncludeData(): \Iterator
+    {
+        yield 'integer' => [5, 'The parameter "include" must be a string or an array of strings and integers, int given.'];
+        yield 'boolean' => [true, 'The parameter "include" must be a string or an array of strings and integers, bool given.'];
+        yield 'object' => [new \stdClass(), 'The parameter "include" must be a string or an array of strings and integers, stdClass given.'];
+        yield 'boolean in array' => [['journals', true], 'The parameter "include" must be a string or an array of strings and integers, an array with bool given.'];
+        yield 'array in array' => [['journals', ['children']], 'The parameter "include" must be a string or an array of strings and integers, an array with array given.'];
+        yield 'float in array' => [['journals', 5.0], 'The parameter "include" must be a string or an array of strings and integers, an array with float given.'];
     }
 }
