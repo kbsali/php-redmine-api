@@ -19,88 +19,10 @@ parameters:
 			path: src/Redmine/Api/AbstractApi.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Method Redmine\\Api\\Group\:\:listNames\(\) should return array\<int, string\> but returns array\<int, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Property Redmine\\Api\\Group\:\:\$groupNames \(array\<int, string\>\|null\) does not accept array\<int, mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Issue.php
-
-		-
-			message: '#^Cannot access offset ''project'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Issue.php
-
-		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/Issue.php
-
-		-
-			message: '#^Method Redmine\\Api\\IssueCategory\:\:listNamesByProject\(\) should return array\<int, string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/IssueCategory.php
-
-		-
-			message: '#^Method Redmine\\Api\\IssueRelation\:\:create\(\) should return array\<mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/IssueRelation.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Redmine/Api/Membership.php
-
-		-
-			message: '#^Cannot access offset ''user'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Membership.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Redmine\\Api\\Membership\:\:remove\(\) expects int\|decimal\-int\-string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Redmine/Api/Membership.php
 
 		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
@@ -125,12 +47,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Redmine/Api/User.php
-
-		-
-			message: '#^Method Redmine\\Api\\Version\:\:listByProject\(\) should return array\<array\<array\<string\>\>\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/Version.php
 
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'

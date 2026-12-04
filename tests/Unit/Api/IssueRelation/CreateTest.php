@@ -114,6 +114,41 @@ final class CreateTest extends TestCase
         ];
     }
 
+    #[DataProvider('getResponsesThatAreNoObject')]
+    public function testCreateWithResponseThatIsNoObjectThrowsException(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'POST',
+                '/issues/5/relations.json',
+                'application/json',
+                '{"relation":{"issue_to_id":10,"relation_type":"relates"}}',
+                201,
+                'application/json',
+                $response,
+            ],
+        );
+
+        $api = IssueRelation::fromHttpClient($client);
+
+        $this->expectException(UnexpectedResponseException::class);
+        $this->expectExceptionMessage('The Redmine server replied with an unexpected response.');
+
+        $api->create(5, ['issue_to_id' => 10]);
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getResponsesThatAreNoObject(): \Iterator
+    {
+        yield 'number' => ['5'];
+        yield 'string' => ['"relation"'];
+        yield 'boolean' => ['true'];
+        yield 'null' => ['null'];
+    }
+
     public function testCreateWithIncorrectStatusCodeThrowsException(): void
     {
         $client = AssertingHttpClient::create(

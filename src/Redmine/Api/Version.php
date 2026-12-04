@@ -31,7 +31,7 @@ final class Version extends AbstractApi
     }
 
     /**
-     * @var array<array<int,string>>
+     * @var array<string,array<int,string>>
      */
     private array $versionNames = [];
 
@@ -52,7 +52,7 @@ final class Version extends AbstractApi
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
      *
-     * @return array<array<array<string>>> list of versions found
+     * @return array<mixed> list of versions found
      */
     final public function listByProject($projectIdentifier, array $params = []): array
     {
@@ -71,6 +71,7 @@ final class Version extends AbstractApi
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
+     * @throws UnexpectedResponseException if the list in the response is malformed
      *
      * @return array<int,string> list of version names (id => name)
      */
@@ -83,17 +84,7 @@ final class Version extends AbstractApi
             return $this->versionNames[$identifier];
         }
 
-        $names = [];
-
-        $list = $this->listByProject($identifier);
-
-        if (array_key_exists('versions', $list)) {
-            foreach ($list['versions'] as $version) {
-                $names[(int) $version['id']] = $version['name'];
-            }
-        }
-
-        $this->versionNames[$identifier] = $names;
+        $this->versionNames[$identifier] = $this->getNamesFromList($this->listByProject($identifier), 'versions');
 
         return $this->versionNames[$identifier];
     }

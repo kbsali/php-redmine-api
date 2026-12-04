@@ -125,6 +125,8 @@ final class IssueRelation extends AbstractApi
      *
      * @throws InvalidParameterException if $issueId is not a valid ID
      * @throws MissingParameterException Missing mandatory parameters
+     * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code or a response that is no JSON object or array
+     * @throws SerializerException if the response body is no valid JSON
      *
      * @return array<mixed>
      */
@@ -150,6 +152,12 @@ final class IssueRelation extends AbstractApi
 
         $this->throwOnUnexpectedStatusCode(201);
 
-        return JsonSerializer::createFromString($body)->getNormalized();
+        $relation = JsonSerializer::createFromString($body)->getNormalized();
+
+        if (! is_array($relation)) {
+            throw UnexpectedResponseException::create($this->lastResponse);
+        }
+
+        return $relation;
     }
 }

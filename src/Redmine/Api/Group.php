@@ -65,6 +65,8 @@ final class Group extends AbstractApi
     /**
      * Returns an array of all groups with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of groups is malformed
+     *
      * @return array<int,string> list of groups (id => name)
      */
     final public function listNames(): array
@@ -73,13 +75,7 @@ final class Group extends AbstractApi
             return $this->groupNames;
         }
 
-        $names = [];
-
-        foreach ($this->list()['groups'] as $group) {
-            $names[(int) $group['id']] = $group['name'];
-        }
-
-        $this->groupNames = $names;
+        $this->groupNames = $this->getNamesFromList($this->list(), 'groups');
 
         return $this->groupNames;
     }

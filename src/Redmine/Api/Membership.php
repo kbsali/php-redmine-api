@@ -170,7 +170,12 @@ final class Membership extends AbstractApi
         }
         $removed = false;
         foreach ($memberships['memberships'] as $membership) {
-            if (isset($membership['id']) && isset($membership['user']['id']) && $membership['user']['id'] === $userId) {
+            // skip a malformed membership, the list may still hold the one to remove
+            if (! is_array($membership) || ! is_int($membership['id'] ?? null) || ! is_array($membership['user'] ?? null)) {
+                continue;
+            }
+
+            if (($membership['user']['id'] ?? null) === $userId) {
                 $removed = $this->remove($membership['id']);
             }
         }

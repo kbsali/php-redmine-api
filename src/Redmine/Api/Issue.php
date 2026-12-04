@@ -344,10 +344,11 @@ final class Issue extends AbstractApi
         $projectIdOfIssue = false;
 
         if (isset($params['category']) && ! isset($params['project_id']) && null !== $issueId) {
-            $issue = $this->show($issueId);
+            $issue = $this->show($issueId)['issue'] ?? null;
+            $project = is_array($issue) ? $issue['project'] ?? null : null;
 
-            if (isset($issue['issue']['project']['id'])) {
-                $params['project_id'] = $issue['issue']['project']['id'];
+            if (is_array($project) && isset($project['id'])) {
+                $params['project_id'] = $project['id'];
                 $projectIdOfIssue = true;
             }
         }
