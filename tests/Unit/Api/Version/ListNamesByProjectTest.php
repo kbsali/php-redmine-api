@@ -82,6 +82,35 @@ final class ListNamesByProjectTest extends TestCase
         ];
     }
 
+    #[DataProvider('getMalformedListNamesByProjectData')]
+    public function testListNamesByProjectWithMalformedResponseThrowsException(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            ['GET', '/projects/5/versions.json', 'application/json', '', 200, 'application/json', $response],
+        );
+
+        $api = Version::fromHttpClient($client);
+
+        $this->expectException(UnexpectedResponseException::class);
+        $this->expectExceptionMessage('The Redmine server replied with an unexpected response.');
+
+        $api->listNamesByProject(5);
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getMalformedListNamesByProjectData(): \Iterator
+    {
+        yield 'list is no array' => ['{"versions": "Version 1"}'];
+        yield 'entry is no object' => ['{"versions": [7]}'];
+        yield 'entry without id' => ['{"versions": [{"name": "Version 1"}]}'];
+        yield 'id is no integer' => ['{"versions": [{"id": "7", "name": "Version 1"}]}'];
+        yield 'entry without name' => ['{"versions": [{"id": 7}]}'];
+        yield 'name is no string' => ['{"versions": [{"id": 7, "name": 1}]}'];
+    }
+
     public function testListNamesByProjectCallsHttpClientOnlyOnce(): void
     {
         $client = AssertingHttpClient::create(

@@ -32,7 +32,7 @@ final class IssueCategory extends AbstractApi
     }
 
     /**
-     * @var array<mixed>
+     * @var array<string,array<int,string>>
      */
     private array $issueCategoriesNames = [];
 
@@ -72,6 +72,7 @@ final class IssueCategory extends AbstractApi
      * @throws InvalidParameterException if $projectIdentifier is not a valid project ID or identifier
      * @throws UnexpectedResponseException if response body could not be converted into array
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected status code
+     * @throws UnexpectedResponseException if the list in the response is malformed
      *
      * @return array<int,string> list of issue category names (id => name)
      */
@@ -84,17 +85,7 @@ final class IssueCategory extends AbstractApi
             return $this->issueCategoriesNames[$identifier];
         }
 
-        $names = [];
-
-        $list = $this->listByProject($identifier);
-
-        if (array_key_exists('issue_categories', $list)) {
-            foreach ($list['issue_categories'] as $category) {
-                $names[(int) $category['id']] = $category['name'];
-            }
-        }
-
-        $this->issueCategoriesNames[$identifier] = $names;
+        $this->issueCategoriesNames[$identifier] = $this->getNamesFromList($this->listByProject($identifier), 'issue_categories');
 
         return $this->issueCategoriesNames[$identifier];
     }
