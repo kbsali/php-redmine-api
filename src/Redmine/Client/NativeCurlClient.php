@@ -105,7 +105,9 @@ final class NativeCurlClient implements Client, HttpClient
      * Set a cURL option.
      *
      * @param int   $option The CURLOPT_XXX option to set
-     * @param mixed $value  The value to be set on option
+     * @param mixed $value  The value to be set on option, an array of strings for `CURLOPT_HTTPHEADER`
+     *
+     * @throws \InvalidArgumentException if $option is `CURLOPT_HTTPHEADER` and $value is no array of strings
      */
     public function setCurlOption(int $option, $value): void
     {
@@ -117,6 +119,16 @@ final class NativeCurlClient implements Client, HttpClient
                     __METHOD__,
                     get_debug_type($value),
                 ));
+            }
+
+            foreach ($value as $header) {
+                if (! is_string($header)) {
+                    throw new \InvalidArgumentException(sprintf(
+                        'If argument #1 ($option) passed to %s() is set to `CURLOPT_HTTPHEADER` (10023), then Argument #2 ($value) must be an array of strings, but an entry of the type `%s` given',
+                        __METHOD__,
+                        get_debug_type($header),
+                    ));
+                }
             }
 
             $this->setHttpHeaders($value);
@@ -150,7 +162,7 @@ final class NativeCurlClient implements Client, HttpClient
     /**
      * Set multiple HTTP headers.
      *
-     * @param array<mixed> $headers
+     * @param array<string> $headers
      */
     private function setHttpHeaders(array $headers): void
     {

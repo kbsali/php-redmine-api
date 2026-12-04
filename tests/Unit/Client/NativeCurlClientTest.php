@@ -470,6 +470,31 @@ final class NativeCurlClientTest extends TestCase
         $client->setCurlOption(CURLOPT_HTTPHEADER, 'this MUST be an array.');
     }
 
+    #[DataProvider('getInvalidHttpHeaderData')]
+    public function testSetCurlOptionHttpheaderWithEntryThatIsNoStringThrowsException(mixed $header, string $type): void
+    {
+        $client = new NativeCurlClient(
+            'http://test.local',
+            'access_token',
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('If argument #1 ($option) passed to Redmine\Client\NativeCurlClient::setCurlOption() is set to `CURLOPT_HTTPHEADER` (10023), then Argument #2 ($value) must be an array of strings, but an entry of the type `' . $type . '` given');
+
+        $client->setCurlOption(CURLOPT_HTTPHEADER, ['X-Custom: value', $header]);
+    }
+
+    /**
+     * @return \Iterator<string, array{mixed, string}>
+     */
+    public static function getInvalidHttpHeaderData(): \Iterator
+    {
+        yield 'null' => [null, 'null'];
+        yield 'integer' => [5, 'int'];
+        yield 'array' => [['X-Custom: value'], 'array'];
+        yield 'object' => [new \stdClass(), 'stdClass'];
+    }
+
     public function testCustomPortWillSetFromSchema(): void
     {
         $expectedOptions = [
