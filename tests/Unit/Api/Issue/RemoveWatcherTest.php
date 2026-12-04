@@ -87,6 +87,7 @@ final class RemoveWatcherTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type, argument.type (the value is invalid on purpose)
         $api->removeWatcher($id, $watcherUserId);
     }
 

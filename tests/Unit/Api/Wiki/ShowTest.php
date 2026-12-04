@@ -183,6 +183,7 @@ final class ShowTest extends TestCase
         $this->expectException(InvalidParameterException::class);
         $this->expectExceptionMessage($expectedMessage);
 
+        // @phpstan-ignore argument.type, argument.type, argument.type (the value is invalid on purpose)
         $api->show($project, $page, $version);
     }
 
