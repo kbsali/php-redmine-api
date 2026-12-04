@@ -37,12 +37,6 @@ parameters:
 			path: src/Redmine/Api/Issue.php
 
 		-
-			message: '#^Method Redmine\\Api\\IssueRelation\:\:create\(\) should return array\<mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/IssueRelation.php
-
-		-
 			message: '#^Cannot access offset ''id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
