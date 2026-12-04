@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Redmine\Api\AbstractApi;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
@@ -163,6 +164,85 @@ final class RetrieveDataTest extends TestCase
         yield 'array with 0 is sent' => [[0], '/issues.json?limit=1&offset=0&foo%5B%5D=0'];
         yield 'array with "0" is sent' => [['0'], '/issues.json?limit=1&offset=0&foo%5B%5D=0'];
         yield 'array with empty string is sent' => [[''], '/issues.json?limit=1&offset=0&foo%5B%5D='];
+    }
+
+    /**
+     * @param array<mixed> $params
+     */
+    #[DataProvider('getLimitAndOffsetData')]
+    public function testRetrieveDataAcceptsIntegerStringsForLimitAndOffset(array $params, string $expectedPath): void
+    {
+        $api = $this->createApi(AssertingHttpClient::create(
+            $this,
+            ['GET', $expectedPath, 'application/json', '', 200, 'application/json', '{"issues":[]}'],
+        ));
+
+        $this->assertSame(['issues' => []], $this->retrieveData($api, '/issues.json', $params));
+    }
+
+    /**
+     * @return \Iterator<string, array{array<mixed>, string}>
+     */
+    public static function getLimitAndOffsetData(): \Iterator
+    {
+        yield 'limit as string' => [['limit' => '5'], '/issues.json?limit=5&offset=0'];
+        yield 'offset as string' => [['offset' => '10'], '/issues.json?limit=25&offset=10'];
+        yield 'negative offset' => [['offset' => -10], '/issues.json?limit=25&offset=-10'];
+        yield 'negative offset as string' => [['offset' => '-10'], '/issues.json?limit=25&offset=-10'];
+    }
+
+    /**
+     * @param array<mixed> $params
+     */
+    #[DataProvider('getNoRequestLimitData')]
+    public function testRetrieveDataWithLimitBelowOneSendsNoRequest(array $params): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $this->assertSame([], $this->retrieveData($this->createApi($client), '/issues.json', $params));
+    }
+
+    /**
+     * @return \Iterator<string, array{array<mixed>}>
+     */
+    public static function getNoRequestLimitData(): \Iterator
+    {
+        yield 'limit 0' => [['limit' => 0]];
+        yield 'negative limit' => [['limit' => -5]];
+        yield 'negative limit as string' => [['limit' => '-5']];
+    }
+
+    #[DataProvider('getInvalidLimitAndOffsetData')]
+    public function testRetrieveDataWithInvalidLimitOrOffsetThrowsException(string $name, mixed $value, string $expectedMessage): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $this->retrieveData($this->createApi($client), '/issues.json', [$name => $value]);
+    }
+
+    /**
+     * @return \Iterator<string, array{string, mixed, string}>
+     */
+    public static function getInvalidLimitAndOffsetData(): \Iterator
+    {
+        foreach (['limit', 'offset'] as $name) {
+            $message = 'The parameter "' . $name . '" must be an integer or a string of an integer, ';
+
+            yield $name . ' null' => [$name, null, $message . 'null given.'];
+            yield $name . ' false' => [$name, false, $message . 'bool given.'];
+            yield $name . ' true' => [$name, true, $message . 'bool given.'];
+            yield $name . ' float' => [$name, 5.0, $message . 'float given.'];
+            yield $name . ' empty string' => [$name, '', $message . "'' given."];
+            yield $name . ' float string' => [$name, '5.0', $message . "'5.0' given."];
+            yield $name . ' string' => [$name, 'all', $message . "'all' given."];
+            yield $name . ' string with space' => [$name, ' 5', $message . "' 5' given."];
+            yield $name . ' array' => [$name, [5], $message . 'array given.'];
+        }
     }
 
     #[DataProvider('getRequestContentTypeData')]

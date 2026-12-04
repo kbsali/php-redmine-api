@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Binary operation "\+\=" between mixed and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: src/Redmine/Api/AbstractApi.php
-
-		-
-			message: '#^Binary operation "\-\=" between mixed and 100 results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: src/Redmine/Api/AbstractApi.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: src/Redmine/Api/AbstractApi.php
-
-		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 1
