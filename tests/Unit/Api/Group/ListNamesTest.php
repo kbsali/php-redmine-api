@@ -55,6 +55,16 @@ final class ListNamesTest extends TestCase
                 JSON,
             [],
         ];
+        yield 'test without a list of groups' => [
+            '/groups.json',
+            200,
+            <<<JSON
+                {
+                    "total_count": 0
+                }
+                JSON,
+            [],
+        ];
         yield 'test with multiple groups' => [
             '/groups.json',
             200,
@@ -73,6 +83,43 @@ final class ListNamesTest extends TestCase
                 9 => "Group 1",
             ],
         ];
+    }
+
+    #[DataProvider('getMalformedListNamesData')]
+    public function testListNamesWithMalformedResponseThrowsException(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'GET',
+                '/groups.json',
+                'application/json',
+                '',
+                200,
+                'application/json',
+                $response,
+            ],
+        );
+
+        $api = Group::fromHttpClient($client);
+
+        $this->expectException(UnexpectedResponseException::class);
+        $this->expectExceptionMessage('The Redmine server replied with an unexpected response.');
+
+        $api->listNames();
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getMalformedListNamesData(): \Iterator
+    {
+        yield 'list is no array' => ['{"groups": "Group 1"}'];
+        yield 'entry is no object' => ['{"groups": [7]}'];
+        yield 'entry without id' => ['{"groups": [{"name": "Group 1"}]}'];
+        yield 'id is no integer' => ['{"groups": [{"id": "7", "name": "Group 1"}]}'];
+        yield 'entry without name' => ['{"groups": [{"id": 7}]}'];
+        yield 'name is no string' => ['{"groups": [{"id": 7, "name": 1}]}'];
     }
 
     public function testListNamesCallsHttpClientOnlyOnce(): void

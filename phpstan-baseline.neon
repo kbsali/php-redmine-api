@@ -19,42 +19,6 @@ parameters:
 			path: src/Redmine/Api/AbstractApi.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Method Redmine\\Api\\Group\:\:listNames\(\) should return array\<int, string\> but returns array\<int, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
-			message: '#^Property Redmine\\Api\\Group\:\:\$groupNames \(array\<int, string\>\|null\) does not accept array\<int, mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Redmine/Api/Group.php
-
-		-
 			message: '#^Cannot access offset ''id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1

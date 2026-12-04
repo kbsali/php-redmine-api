@@ -52,4 +52,37 @@ trait ResponseValidationTrait
 
         return $data;
     }
+
+    /**
+     * Returns the id => name pairs of the entries of a list response.
+     *
+     * @param array<mixed> $list the response of a list method
+     * @param string $key the key of the list in the response, e.g. `groups`
+     *
+     * @throws UnexpectedResponseException if the list is no array or an entry lacks an integer id or a string name
+     *
+     * @return array<int,string> an empty array if the response has no list
+     */
+    private function getNamesFromList(array $list, string $key): array
+    {
+        if (! array_key_exists($key, $list)) {
+            return [];
+        }
+
+        if (! is_array($list[$key])) {
+            throw UnexpectedResponseException::create($this->lastResponse);
+        }
+
+        $names = [];
+
+        foreach ($list[$key] as $entry) {
+            if (! is_array($entry) || ! isset($entry['id'], $entry['name']) || ! is_int($entry['id']) || ! is_string($entry['name'])) {
+                throw UnexpectedResponseException::create($this->lastResponse);
+            }
+
+            $names[$entry['id']] = $entry['name'];
+        }
+
+        return $names;
+    }
 }
