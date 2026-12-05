@@ -17,6 +17,8 @@ use Redmine\Http\HttpClient;
  */
 final class TimeEntryActivity extends AbstractApi
 {
+    use ResponseValidationTrait;
+
     public static function fromHttpClient(HttpClient $httpClient): self
     {
         return new self($httpClient);
@@ -54,6 +56,8 @@ final class TimeEntryActivity extends AbstractApi
     /**
      * Returns an array of all time entry activities with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of time entry activities is malformed
+     *
      * @return array<int,string> list of time entry activities (id => name)
      */
     final public function listNames(): array
@@ -62,16 +66,7 @@ final class TimeEntryActivity extends AbstractApi
             return $this->timeEntryActivityNames;
         }
 
-        $names = [];
-        $list = $this->list();
-
-        if (array_key_exists('time_entry_activities', $list)) {
-            foreach ($list['time_entry_activities'] as $activity) {
-                $names[(int) $activity['id']] = $activity['name'];
-            }
-        }
-
-        $this->timeEntryActivityNames = $names;
+        $this->timeEntryActivityNames = $this->getNamesFromList($this->list(), 'time_entry_activities');
 
         return $this->timeEntryActivityNames;
     }

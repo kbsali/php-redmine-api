@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Redmine\Serializer\XmlSerializer::createFromArray()` converts integers and floats in lists and `uploads` to strings instead of ending in a `TypeError`. Booleans, objects and arrays there, an integer key in an upload and an integer key with an array as value throw a `SerializerException` instead of a `TypeError` (#581).
 - Malformed response data no longer ends in PHP warnings, a `TypeError` or a wrong return value (#610):
     - `Redmine\Api\Group::listNames()` returns an empty array if the response has no list of groups, as the other `listNames()` methods do.
-    - `Redmine\Api\Group::listNames()`, `Redmine\Api\IssueCategory::listNamesByProject()` and `Redmine\Api\Version::listNamesByProject()` throw a `Redmine\Exception\UnexpectedResponseException` if the list is no array or an entry lacks an integer `id` or a string `name`.
+    - The `listNames()` methods of `CustomField`, `Group`, `IssueStatus`, `Project`, `Role`, `TimeEntryActivity` and `Tracker` and `listNamesByProject()` of `IssueCategory` and `Version` throw a `Redmine\Exception\UnexpectedResponseException` if the list is no array or an entry lacks an integer `id` or a string `name`.
     - `Redmine\Api\IssueRelation::create()` throws a `Redmine\Exception\UnexpectedResponseException` if the response is no JSON object or array.
     - `Redmine\Api\Membership::removeMember()` skips a membership whose `id` is no integer.
 - Invalid parameters no longer end in PHP warnings, a `TypeError` or a request with a wrong value (#610):

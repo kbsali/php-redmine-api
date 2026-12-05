@@ -60,6 +60,8 @@ final class Role extends AbstractApi
     /**
      * Returns an array of all roles with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of roles is malformed
+     *
      * @return array<int,string> list of roles (id => name)
      */
     final public function listNames(): array
@@ -68,16 +70,7 @@ final class Role extends AbstractApi
             return $this->roleNames;
         }
 
-        $names = [];
-        $list = $this->list();
-
-        if (array_key_exists('roles', $list)) {
-            foreach ($list['roles'] as $role) {
-                $names[(int) $role['id']] = $role['name'];
-            }
-        }
-
-        $this->roleNames = $names;
+        $this->roleNames = $this->getNamesFromList($this->list(), 'roles');
 
         return $this->roleNames;
     }

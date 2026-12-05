@@ -65,6 +65,8 @@ final class Project extends AbstractApi
     /**
      * Returns an array of all projects with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or a list of projects is malformed
+     *
      * @return array<int,string> list of projects (id => name)
      */
     final public function listNames(): array
@@ -84,16 +86,12 @@ final class Project extends AbstractApi
                 'offset' => $offset,
             ]);
 
-            $listCount = 0;
             $offset += $limit;
 
-            if (array_key_exists('projects', $list)) {
-                $listCount = count($list['projects']);
+            $names = array_replace($names, $this->getNamesFromList($list, 'projects'));
 
-                foreach ($list['projects'] as $issueStatus) {
-                    $names[(int) $issueStatus['id']] = (string) $issueStatus['name'];
-                }
-            }
+            // the helper has checked that the list is an array if it exists
+            $listCount = isset($list['projects']) && is_array($list['projects']) ? count($list['projects']) : 0;
         } while ($listCount === $limit);
 
         $this->projectNames = $names;

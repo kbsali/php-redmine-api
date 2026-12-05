@@ -17,6 +17,8 @@ use Redmine\Http\HttpClient;
  */
 final class Tracker extends AbstractApi
 {
+    use ResponseValidationTrait;
+
     public static function fromHttpClient(HttpClient $httpClient): self
     {
         return new self($httpClient);
@@ -56,6 +58,8 @@ final class Tracker extends AbstractApi
     /**
      * Returns an array of all trackers with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of trackers is malformed
+     *
      * @return array<int,string> list of trackers (id => name)
      */
     final public function listNames(): array
@@ -64,16 +68,7 @@ final class Tracker extends AbstractApi
             return $this->trackerNames;
         }
 
-        $names = [];
-        $list = $this->list();
-
-        if (array_key_exists('trackers', $list)) {
-            foreach ($list['trackers'] as $role) {
-                $names[(int) $role['id']] = $role['name'];
-            }
-        }
-
-        $this->trackerNames = $names;
+        $this->trackerNames = $this->getNamesFromList($this->list(), 'trackers');
 
         return $this->trackerNames;
     }
