@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Redmine\Api;
 
+use Redmine\Exception\InvalidParameterException;
+
 /**
- * Build the params of a `create()` or `update()` request.
+ * Build the params of a request.
  *
  * @internal
  */
@@ -70,6 +72,42 @@ trait RequestParamsTrait
             } elseif (is_array($value)) {
                 $values[$key] = $this->replaceNestedParamClear($value);
             }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Returns the `include` param of a `show()` request as a string or as a list of strings.
+     *
+     * @throws InvalidParameterException if the value is neither a string nor an array of strings and integers
+     *
+     * @return string|list<string>
+     */
+    private function getIncludeParam(mixed $include): string|array
+    {
+        if (is_string($include)) {
+            return $include;
+        }
+
+        if (! is_array($include)) {
+            throw new InvalidParameterException(sprintf(
+                'The parameter "include" must be a string or an array of strings and integers, %s given.',
+                get_debug_type($include),
+            ));
+        }
+
+        $values = [];
+
+        foreach ($include as $value) {
+            if (! is_string($value) && ! is_int($value)) {
+                throw new InvalidParameterException(sprintf(
+                    'The parameter "include" must be a string or an array of strings and integers, an array with %s given.',
+                    get_debug_type($value),
+                ));
+            }
+
+            $values[] = (string) $value;
         }
 
         return $values;

@@ -213,7 +213,7 @@ final class Version extends AbstractApi
             'system' => 'With all projects',
         ];
 
-        if (isset($params['sharing']) && !isset($arrSharing[$params['sharing']])) {
+        if (isset($params['sharing']) && (! is_string($params['sharing']) || ! isset($arrSharing[$params['sharing']]))) {
             throw new InvalidParameterException('Possible values for sharing are: ' . implode(', ', array_keys($arrSharing)));
         }
     }

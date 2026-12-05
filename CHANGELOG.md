@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `Redmine\Api\Group::listNames()`, `Redmine\Api\IssueCategory::listNamesByProject()` and `Redmine\Api\Version::listNamesByProject()` throw a `Redmine\Exception\UnexpectedResponseException` if the list is no array or an entry lacks an integer `id` or a string `name`.
     - `Redmine\Api\IssueRelation::create()` throws a `Redmine\Exception\UnexpectedResponseException` if the response is no JSON object or array.
     - `Redmine\Api\Membership::removeMember()` skips a membership whose `id` is no integer.
+- Invalid parameters no longer end in PHP warnings, a `TypeError` or a request with a wrong value (#610):
+    - `Redmine\Api\Issue::show()`, `Redmine\Api\Project::show()` and `Redmine\Api\User::show()` throw a `Redmine\Exception\InvalidParameterException` if `include` is neither a string nor an array of strings and integers. `Redmine\Api\User::show()` also accepts a string now, e.g. `'api_key,status'`. `Redmine\Api\Project::show()` still ignores a string and sends its defaults.
+    - All `list()` methods and `retrieveData()` of `Redmine\Api\AbstractApi` throw a `Redmine\Exception\InvalidParameterException` if `limit` or `offset` is neither an integer nor a string of an integer, e.g. `null`, `5.0` or `'all'`. Negative values and `0` keep their behaviour.
+    - `Redmine\Api\Version::create()` and `update()` throw the `Redmine\Exception\InvalidParameterException` for invalid `sharing` values also if the value is no string, e.g. an array.
+    - `Redmine\Client\NativeCurlClient::setCurlOption()` throws an `InvalidArgumentException` if a header of `CURLOPT_HTTPHEADER` is no string.
+    - `Redmine\Serializer\XmlSerializer::createFromArray()` throws a `Redmine\Exception\SerializerException` for an entry of `custom_fields` or `uploads` that is no array, for an attribute `name`, `field_format` or `id` of a custom field that is no string, number or stringable object, for an entry of a list of IDs like `watcher_user_ids` that cannot be converted to a string, and for a root value that is no string, number or `null`. Numbers and stringable objects as `name` or `field_format` of a custom field are converted to strings.
 
 ## [v3.0.0](https://github.com/kbsali/php-redmine-api/compare/v2.11.0...v3.0.0) - 2026-11-24
 

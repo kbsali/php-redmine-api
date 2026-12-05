@@ -88,15 +88,16 @@ final class Issue extends AbstractApi
      * @param int|decimal-int-string $id     the issue id
      * @param array<mixed>           $params extra associated data
      *
-     * @throws InvalidParameterException if $id is not a valid ID
+     * @throws InvalidParameterException if $id is not a valid ID or `include` is neither a string nor an array of strings and integers
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
      *
      * @return array<mixed> information about the issue
      */
     public function show($id, array $params = []): array
     {
-        if (isset($params['include']) && is_array($params['include'])) {
-            $params['include'] = implode(',', $params['include']);
+        if (isset($params['include'])) {
+            $include = $this->getIncludeParam($params['include']);
+            $params['include'] = is_array($include) ? implode(',', $include) : $include;
         }
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(

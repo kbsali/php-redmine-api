@@ -388,6 +388,77 @@ final class XmlSerializerTest extends TestCase
                 </issue>
                 XML,
         ];
+        yield 'test with numbers as attributes of a custom field' => [
+            [
+                'issue' => [
+                    'custom_fields' => [
+                        [
+                            'id' => '123',
+                            'name' => 5,
+                            'field_format' => 1.5,
+                            'value' => 'text',
+                        ],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <custom_fields type="array">
+                        <custom_field name="5" field_format="1.5" id="123">
+                            <value>text</value>
+                        </custom_field>
+                    </custom_fields>
+                </issue>
+                XML,
+        ];
+        yield 'test with stringable objects as attributes of a custom field' => [
+            [
+                'issue' => [
+                    'custom_fields' => [
+                        [
+                            'id' => new \SimpleXMLElement('<id>123</id>'),
+                            'name' => new \SimpleXMLElement('<name>cf_name</name>'),
+                            'value' => 'text',
+                        ],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <custom_fields type="array">
+                        <custom_field name="cf_name" id="123">
+                            <value>text</value>
+                        </custom_field>
+                    </custom_fields>
+                </issue>
+                XML,
+        ];
+        yield 'test with numbers and stringable objects in a list of ids' => [
+            [
+                'issue' => [
+                    'watcher_user_ids' => [5, '6', new \SimpleXMLElement('<id>7</id>')],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <watcher_user_ids type="array">
+                        <watcher_user_id>5</watcher_user_id>
+                        <watcher_user_id>6</watcher_user_id>
+                        <watcher_user_id>7</watcher_user_id>
+                    </watcher_user_ids>
+                </issue>
+                XML,
+        ];
+        yield 'test with a number as root value' => [
+            ['issue' => 5],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>5</issue>
+                XML,
+        ];
         yield 'test with numbers and null in uploads' => [
             [
                 'issue' => [
@@ -459,6 +530,38 @@ final class XmlSerializerTest extends TestCase
         yield 'array in uploads' => [
             ['issue' => ['uploads' => [['token' => ['value']]]]],
             'Could not create XML from array: the value of the element "token" must be a string, a number or null, array given.',
+        ];
+        yield 'upload that is no array' => [
+            ['issue' => ['uploads' => ['1.sample-token']]],
+            'Could not create XML from array: an entry of "uploads" must be an array, string given.',
+        ];
+        yield 'custom field that is no array' => [
+            ['issue' => ['custom_fields' => [5]]],
+            'Could not create XML from array: an entry of "custom_fields" must be an array, int given.',
+        ];
+        yield 'boolean as name of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'name' => true, 'value' => 'text']]]],
+            'Could not create XML from array: the attribute "name" of a custom field must be a string, a number or a stringable object, bool given.',
+        ];
+        yield 'array as field format of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'field_format' => ['string'], 'value' => 'text']]]],
+            'Could not create XML from array: the attribute "field_format" of a custom field must be a string, a number or a stringable object, array given.',
+        ];
+        yield 'object as id of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => new \stdClass(), 'value' => 'text']]]],
+            'Could not create XML from array: the attribute "id" of a custom field must be a string, a number or a stringable object, stdClass given.',
+        ];
+        yield 'array in a list of ids' => [
+            ['issue' => ['watcher_user_ids' => [[5]]]],
+            'Could not create XML from array: the value of the element "watcher_user_id" must be convertible to a string, array given.',
+        ];
+        yield 'object in a list of ids' => [
+            ['issue' => ['watcher_user_ids' => [new \stdClass()]]],
+            'Could not create XML from array: the value of the element "watcher_user_id" must be convertible to a string, stdClass given.',
+        ];
+        yield 'boolean as root value' => [
+            ['issue' => true],
+            'Could not create XML from array: the value of the element "issue" must be a string, a number or null, bool given.',
         ];
     }
 

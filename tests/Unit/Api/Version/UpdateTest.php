@@ -168,17 +168,19 @@ final class UpdateTest extends TestCase
         $api->update(5, $parameters);
     }
 
-    public function testUpdateWithInvalidSharingThrowsInvalidParameterException(): void
+    #[DataProvider('getInvalidSharingData')]
+    public function testUpdateWithInvalidSharingThrowsInvalidParameterException(mixed $sharing): void
     {
         // Test values
         $parameters = [
             'name' => 'test',
             'description' => 'Test version description',
-            'sharing' => 'invalid',
+            'sharing' => $sharing,
         ];
 
         // Create the used mock objects
-        $client = $this->createStub(HttpClient::class);
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
 
         // Create the object under test
         $api = Version::fromHttpClient($client);
@@ -188,6 +190,19 @@ final class UpdateTest extends TestCase
 
         // Perform the tests
         $api->update(5, $parameters);
+    }
+
+    /**
+     * @return \Iterator<string, array{mixed}>
+     */
+    public static function getInvalidSharingData(): \Iterator
+    {
+        yield 'unknown string' => ['invalid'];
+        yield 'integer' => [5];
+        yield 'true' => [true];
+        yield 'float' => [1.5];
+        yield 'array' => [['none']];
+        yield 'object' => [new \stdClass()];
     }
 
     public function testUpdateWithIncorrectStatusCodeThrowsException(): void

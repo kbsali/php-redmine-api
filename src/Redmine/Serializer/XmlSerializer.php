@@ -150,13 +150,14 @@ final class XmlSerializer implements Stringable
     }
 
     /**
-     * @param string|array<mixed> $params
+     * @throws SerializerException if $params contains data that cannot be represented in XML
+     * @throws Exception if $rootElementName or $params do not result in valid XML
      */
-    private function createXmlElement(string $rootElementName, $params): SimpleXMLElement
+    private function createXmlElement(string $rootElementName, mixed $params): SimpleXMLElement
     {
         $value = '';
         if (! is_array($params)) {
-            $value = $params;
+            $value = $this->toElementValue($rootElementName, $params) ?? '';
         }
 
         $xml = new SimpleXMLElement('<?xml version="1.0"?><' . $rootElementName . '>' . $value . '</' . $rootElementName . '>');
@@ -185,11 +186,11 @@ final class XmlSerializer implements Stringable
         ];
 
         if ('custom_fields' === $k && is_array($v)) {
-            $this->attachCustomFieldXML($xml, $v, 'custom_fields', 'custom_field');
+            $this->attachCustomFieldXML($xml, $this->toListOfArrays('custom_fields', $v), 'custom_fields', 'custom_field');
         } elseif ('uploads' === $k && is_array($v)) {
             $uploadsItem = $xml->addChild('uploads', '');
             $uploadsItem->addAttribute('type', 'array');
-            foreach ($v as $upload) {
+            foreach ($this->toListOfArrays('uploads', $v) as $upload) {
                 $upload_item = $uploadsItem->addChild('upload', '');
                 foreach ($upload as $upload_k => $upload_v) {
                     $name = $this->toElementName($upload_k);
@@ -200,7 +201,7 @@ final class XmlSerializer implements Stringable
             $array = $xml->addChild($k, '');
             $array->addAttribute('type', 'array');
             foreach ($v as $id) {
-                $array->addChild($specialParams[$k], (string) $id);
+                $array->addChild($specialParams[$k], $this->toStringValue($specialParams[$k], $id));
             }
         } elseif (is_array($v)) {
             $name = $this->toElementName($k);
@@ -247,10 +248,70 @@ final class XmlSerializer implements Stringable
     }
 
     /**
+     * @param array<mixed> $values
+     *
+     * @throws SerializerException if an entry is no array
+     *
+     * @return array<array<mixed>>
+     */
+    private function toListOfArrays(string $name, array $values): array
+    {
+        $arrays = [];
+
+        foreach ($values as $key => $value) {
+            if (! is_array($value)) {
+                throw new SerializerException(sprintf(
+                    'Could not create XML from array: an entry of "%s" must be an array, %s given.',
+                    $name,
+                    get_debug_type($value),
+                ));
+            }
+
+            $arrays[$key] = $value;
+        }
+
+        return $arrays;
+    }
+
+    /**
+     * @throws SerializerException if $value cannot be converted to a string
+     */
+    private function toStringValue(string $name, mixed $value): string
+    {
+        if (is_scalar($value) || null === $value || $value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        throw new SerializerException(sprintf(
+            'Could not create XML from array: the value of the element "%s" must be convertible to a string, %s given.',
+            $name,
+            get_debug_type($value),
+        ));
+    }
+
+    /**
+     * @throws SerializerException if $value is not a string, a number or a stringable object
+     */
+    private function toCustomFieldAttribute(string $name, mixed $value): string
+    {
+        if (is_string($value) || is_int($value) || is_float($value) || $value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        throw new SerializerException(sprintf(
+            'Could not create XML from array: the attribute "%s" of a custom field must be a string, a number or a stringable object, %s given.',
+            $name,
+            get_debug_type($value),
+        ));
+    }
+
+    /**
      * Attaches Custom Fields to XML element.
      *
-     * @param SimpleXMLElement     $xml    XML Element the custom fields are attached to
-     * @param array<array<string>> $fields array of fields to attach, each field needs name, id and value set
+     * @param SimpleXMLElement    $xml    XML Element the custom fields are attached to
+     * @param array<array<mixed>> $fields array of fields to attach, each field needs name, id and value set
+     *
+     * @throws SerializerException if an attribute of a field is not a string, a number or a stringable object
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_api#Working-with-custom-fields
      */
@@ -262,13 +323,13 @@ final class XmlSerializer implements Stringable
             $_field = $_fields->addChild($fieldName);
 
             if (isset($field['name'])) {
-                $_field->addAttribute('name', $field['name']);
+                $_field->addAttribute('name', $this->toCustomFieldAttribute('name', $field['name']));
             }
             if (isset($field['field_format'])) {
-                $_field->addAttribute('field_format', $field['field_format']);
+                $_field->addAttribute('field_format', $this->toCustomFieldAttribute('field_format', $field['field_format']));
             }
             if (isset($field['id'])) {
-                $_field->addAttribute('id', strval($field['id']));
+                $_field->addAttribute('id', $this->toCustomFieldAttribute('id', $field['id']));
             }
             if (array_key_exists('value', $field) && is_array($field['value'])) {
                 $_field->addAttribute('multiple', 'true');

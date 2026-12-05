@@ -6,6 +6,7 @@ namespace Redmine\Api;
 
 use InvalidArgumentException;
 use Redmine\Api;
+use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
 use Redmine\Http\HttpClient;
@@ -65,6 +66,7 @@ abstract class AbstractApi implements Api
      * @param string       $endpoint API end point
      * @param array<mixed> $params   optional query parameters to be passed to the api (offset, limit, ...)
      *
+     * @throws InvalidParameterException if `limit` or `offset` is neither an integer nor a string of an integer
      * @throws UnexpectedResponseException if the status code is not 200
      * @throws SerializerException if response body could not be converted into array
      *
@@ -76,14 +78,19 @@ abstract class AbstractApi implements Api
             return $this->requestDataAsArray($endpoint);
         }
 
+        $params = array_merge(
+            [
+                'limit' => 25,
+                'offset' => 0,
+            ],
+            $params,
+        );
+
+        $limit = $this->toIntegerParam('limit', $params['limit']);
+        $offset = $this->toIntegerParam('offset', $params['offset']);
+
         $params = array_filter(
-            array_merge(
-                [
-                    'limit' => 25,
-                    'offset' => 0,
-                ],
-                $params,
-            ),
+            $params,
             static fn($value): bool => false !== $value
                 && null !== $value
                 && '' !== $value
@@ -95,8 +102,7 @@ abstract class AbstractApi implements Api
         // Redmine max limit is 100,
         // @see https://www.redmine.org/projects/redmine/wiki/Rest_api#Collection-resources-and-pagination
         $redmineLimit = 100;
-        $requestedLimit = $remaininglimit = $params['limit'];
-        $offset = $params['offset'];
+        $requestedLimit = $remaininglimit = $limit;
 
         while ($remaininglimit > 0) {
             if ($remaininglimit > $redmineLimit) {
@@ -117,7 +123,7 @@ abstract class AbstractApi implements Api
             // so lets use the total_count to correct $requestedLimit to save us
             // from making unnecessary requests
             // e.g. total_count = 5 and $requestedLimit = 500 will make only 1 request instead of 2
-            if (isset($newDataSet['total_count']) && $newDataSet['total_count'] < $requestedLimit) {
+            if (isset($newDataSet['total_count']) && is_numeric($newDataSet['total_count']) && $newDataSet['total_count'] < $requestedLimit) {
                 $requestedLimit = $remaininglimit = (int) $newDataSet['total_count'];
 
                 if ($remaininglimit > $redmineLimit) {
@@ -166,6 +172,28 @@ abstract class AbstractApi implements Api
         $this->throwOnUnexpectedStatusCode(200);
 
         return $this->getResponseAsArray($this->lastResponse);
+    }
+
+    /**
+     * Returns an integer param like `limit` or `offset` as integer.
+     *
+     * @throws InvalidParameterException if the value is neither an integer nor a string of an integer
+     */
+    private function toIntegerParam(string $name, mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && preg_match('/\A-?[0-9]+\z/', $value) === 1) {
+            return (int) $value;
+        }
+
+        throw new InvalidParameterException(sprintf(
+            'The parameter "%s" must be an integer or a string of an integer, %s given.',
+            $name,
+            is_string($value) ? "'" . $value . "'" : get_debug_type($value),
+        ));
     }
 
     /**

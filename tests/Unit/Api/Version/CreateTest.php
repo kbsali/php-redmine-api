@@ -224,6 +224,33 @@ final class CreateTest extends TestCase
         $api->create('test', $parameters);
     }
 
+    #[DataProvider('getInvalidSharingData')]
+    public function testCreateWithInvalidSharingThrowsInvalidParameterException(mixed $sharing): void
+    {
+        $client = $this->createMock(HttpClient::class);
+        $client->expects($this->never())->method('request');
+
+        $api = Version::fromHttpClient($client);
+
+        $this->expectException(InvalidParameterException::class);
+        $this->expectExceptionMessage('Possible values for sharing are: none, descendants, hierarchy, tree, system');
+
+        $api->create('test', ['name' => 'test', 'sharing' => $sharing]);
+    }
+
+    /**
+     * @return \Iterator<string, array{mixed}>
+     */
+    public static function getInvalidSharingData(): \Iterator
+    {
+        yield 'unknown string' => ['invalid'];
+        yield 'integer' => [5];
+        yield 'true' => [true];
+        yield 'float' => [1.5];
+        yield 'array' => [['none']];
+        yield 'object' => [new \stdClass()];
+    }
+
     public function testCreateWithIncorrectStatusCodeThrowsException(): void
     {
         $client = AssertingHttpClient::create(
