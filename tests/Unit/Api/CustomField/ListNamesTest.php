@@ -75,6 +75,43 @@ final class ListNamesTest extends TestCase
         ];
     }
 
+    #[DataProvider('getMalformedListNamesData')]
+    public function testListNamesWithMalformedResponseThrowsException(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'GET',
+                '/custom_fields.json',
+                'application/json',
+                '',
+                200,
+                'application/json',
+                $response,
+            ],
+        );
+
+        $api = CustomField::fromHttpClient($client);
+
+        $this->expectException(UnexpectedResponseException::class);
+        $this->expectExceptionMessage('The Redmine server replied with an unexpected response.');
+
+        $api->listNames();
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getMalformedListNamesData(): \Iterator
+    {
+        yield 'list is no array' => ['{"custom_fields": "Field 1"}'];
+        yield 'entry is no object' => ['{"custom_fields": [7]}'];
+        yield 'entry without id' => ['{"custom_fields": [{"name": "Field 1"}]}'];
+        yield 'id is no integer' => ['{"custom_fields": [{"id": "7", "name": "Field 1"}]}'];
+        yield 'entry without name' => ['{"custom_fields": [{"id": 7}]}'];
+        yield 'name is no string' => ['{"custom_fields": [{"id": 7, "name": 1}]}'];
+    }
+
     public function testListNamesCallsHttpClientOnlyOnce(): void
     {
         $client = AssertingHttpClient::create(

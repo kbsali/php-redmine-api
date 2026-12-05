@@ -17,6 +17,8 @@ use Redmine\Http\HttpClient;
  */
 final class IssueStatus extends AbstractApi
 {
+    use ResponseValidationTrait;
+
     public static function fromHttpClient(HttpClient $httpClient): self
     {
         return new self($httpClient);
@@ -56,6 +58,8 @@ final class IssueStatus extends AbstractApi
     /**
      * Returns an array of all issue statuses with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of issue statuses is malformed
+     *
      * @return array<int,string> list of issue statuses (id => name)
      */
     final public function listNames(): array
@@ -64,17 +68,7 @@ final class IssueStatus extends AbstractApi
             return $this->issueStatusNames;
         }
 
-        $names = [];
-
-        $list = $this->list();
-
-        if (array_key_exists('issue_statuses', $list)) {
-            foreach ($list['issue_statuses'] as $issueStatus) {
-                $names[(int) $issueStatus['id']] = (string) $issueStatus['name'];
-            }
-        }
-
-        $this->issueStatusNames = $names;
+        $this->issueStatusNames = $this->getNamesFromList($this->list(), 'issue_statuses');
 
         return $this->issueStatusNames;
     }

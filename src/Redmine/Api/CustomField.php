@@ -17,6 +17,8 @@ use Redmine\Http\HttpClient;
  */
 final class CustomField extends AbstractApi
 {
+    use ResponseValidationTrait;
+
     public static function fromHttpClient(HttpClient $httpClient): self
     {
         return new self($httpClient);
@@ -56,6 +58,8 @@ final class CustomField extends AbstractApi
     /**
      * Returns an array of all custom fields with id/name pairs.
      *
+     * @throws UnexpectedResponseException if the response could not be read or the list of custom fields is malformed
+     *
      * @return array<int,string> list of custom fields (id => name)
      */
     final public function listNames(): array
@@ -64,17 +68,7 @@ final class CustomField extends AbstractApi
             return $this->customFieldNames;
         }
 
-        $names = [];
-
-        $list = $this->list();
-
-        if (array_key_exists('custom_fields', $list)) {
-            foreach ($list['custom_fields'] as $customField) {
-                $names[(int) $customField['id']] = (string) $customField['name'];
-            }
-        }
-
-        $this->customFieldNames = $names;
+        $this->customFieldNames = $this->getNamesFromList($this->list(), 'custom_fields');
 
         return $this->customFieldNames;
     }
