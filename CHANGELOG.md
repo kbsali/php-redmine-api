@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Behaviour-driven tests are run against Redmine 7.0.4, 6.1.7, 6.0.13, 5.1.12 (#615).
 
+### Deprecated
+
+- `Redmine\Client\NativeCurlClient::enableFutureMode()` and `Redmine\Client\Psr18Client::enableFutureMode()` are deprecated and trigger an `E_USER_DEPRECATED` notice. They do nothing since v3.0.0 and will be removed in v4.0.0, remove the calls (#597).
+
 ### Fixed
 
 - IDs, project identifiers, wiki page titles and wiki versions are validated before a request is sent, because Redmine cuts off or removes parts of many invalid values and works on whatever is left. Several methods also put them into the path without encoding. Invalid values now throw a `Redmine\Exception\InvalidParameterException` (#604):
