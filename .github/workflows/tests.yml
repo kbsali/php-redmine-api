@@ -62,15 +62,15 @@ jobs:
           - suite: redmine_7_0
             service: redmine-7-0
             port: 5070
-            data-dir: redmine-70003_data
+            data-dir: redmine-70004_data
           - suite: redmine_6_1
             service: redmine-6-1
             port: 5061
-            data-dir: redmine-60106_data
+            data-dir: redmine-60107_data
           - suite: redmine_6_0
             service: redmine-6-0
             port: 5060
-            data-dir: redmine-60012_data
+            data-dir: redmine-60013_data
           - suite: redmine_5_1
             service: redmine-5-1
             port: 5051
