@@ -22,7 +22,7 @@ $client->enableFutureMode();
 $client = new \Redmine\Client\NativeCurlClient($url, $apiKey);
 ```
 
-`enableFutureMode()` stays as a method that does nothing, so code that already calls it keeps working. It is deprecated in v3.1.0 and removed in v4.
+`enableFutureMode()` stays as a method that does nothing, so code that already calls it keeps working. It is deprecated since v3.1.0, a call triggers an `E_USER_DEPRECATED` notice, and it will be removed in v4.
 
 What changes for your code:
 
