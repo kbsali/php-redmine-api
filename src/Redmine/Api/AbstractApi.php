@@ -9,6 +9,7 @@ use Redmine\Api;
 use Redmine\Exception\InvalidParameterException;
 use Redmine\Exception\SerializerException;
 use Redmine\Exception\UnexpectedResponseException;
+use Redmine\Http\ContentType;
 use Redmine\Http\HttpClient;
 use Redmine\Http\HttpFactory;
 use Redmine\Http\Response;
@@ -166,7 +167,7 @@ abstract class AbstractApi implements Api
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeRequest(
             'GET',
             $path,
-            $this->getContentTypeFromPath($path),
+            ContentType::guessFromPath($path, 'application/xml'),
         ));
 
         $this->throwOnUnexpectedStatusCode(200);
@@ -221,26 +222,5 @@ abstract class AbstractApi implements Api
         }
 
         return $returnData;
-    }
-
-    private function getContentTypeFromPath(string $path): string
-    {
-        $urlPath = (string) parse_url($path, PHP_URL_PATH);
-
-        $path = strtolower($path);
-
-        if (str_contains($path, '/uploads.json') || str_contains($path, '/uploads.xml')) {
-            return 'application/octet-stream';
-        }
-
-        if (str_ends_with($urlPath, 'json')) {
-            return 'application/json';
-        }
-
-        if (str_ends_with($urlPath, 'xml')) {
-            return 'application/xml';
-        }
-
-        return '';
     }
 }
