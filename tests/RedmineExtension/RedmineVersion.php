@@ -10,6 +10,14 @@ namespace Redmine\Tests\RedmineExtension;
 enum RedmineVersion: string
 {
     /**
+     * Redmine 7.0.4
+     *
+     * @link https://www.redmine.org/versions/236
+     * @link https://www.redmine.org/projects/redmine/wiki/Changelog_7_0#704-2026-12-02
+     */
+    case V7_0_4 = '7.0.4';
+
+    /**
      * Redmine 7.0.3
      *
      * @link https://www.redmine.org/versions/232
@@ -40,6 +48,14 @@ enum RedmineVersion: string
      * @link https://www.redmine.org/projects/redmine/wiki/Changelog_7_0#700-2026-06-30
      */
     case V7_0_0 = '7.0.0';
+
+    /**
+     * Redmine 6.1.7
+     *
+     * @link https://www.redmine.org/versions/235
+     * @link https://www.redmine.org/projects/redmine/wiki/Changelog_6_1#617-2026-12-02
+     */
+    case V6_1_7 = '6.1.7';
 
     /**
      * Redmine 6.1.6
@@ -96,6 +112,14 @@ enum RedmineVersion: string
      * @link https://www.redmine.org/projects/redmine/wiki/Changelog_6_1#610-2025-09-21
      */
     case V6_1_0 = '6.1.0';
+
+    /**
+     * Redmine 6.0.13
+     *
+     * @link https://www.redmine.org/versions/237
+     * @link https://www.redmine.org/projects/redmine/wiki/Changelog_6_0#6013-2026-12-02
+     */
+    case V6_0_13 = '6.0.13';
 
     /**
      * Redmine 6.0.12

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/kbsali/php-redmine-api/compare/v3.0.0...v3.x)
 
+### Changed
+
+- Behaviour-driven tests are run against Redmine 7.0.4, 6.1.7, 6.0.13, 5.1.12 (#615).
+
 ### Fixed
 
 - IDs, project identifiers, wiki page titles and wiki versions are validated before a request is sent, because Redmine cuts off or removes parts of many invalid values and works on whatever is left. Several methods also put them into the path without encoding. Invalid values now throw a `Redmine\Exception\InvalidParameterException` (#604):
