@@ -81,12 +81,12 @@ final class ShowTest extends TestCase
             '["API Response"]',
             ['API Response'],
         ];
-        yield 'test include parameter as string will be ignored' => [
+        yield 'test include parameter as string' => [
             'test',
             [
                 'include' => 'resource1,resource2',
             ],
-            '/projects/test.json?include=trackers%2Cissue_categories%2Cattachments%2Crelations',
+            '/projects/test.json?include=resource1%2Cresource2',
             '["API Response"]',
             ['API Response'],
         ];

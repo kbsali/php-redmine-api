@@ -106,7 +106,8 @@ final class Project extends AbstractApi
      *
      * @param string|int   $id     project id or identifier
      * @param array<mixed> $params available parameters:
-     *                             include: fetch associated data (optional). Possible values: trackers, issue_categories, enabled_modules (since 2.6.0)
+     *                             include: fetch associated data as a comma-separated string or an array (optional, default: trackers, issue_categories, attachments, relations).
+     *                             Possible values: trackers, issue_categories, enabled_modules (since 2.6.0)
      *
      * @throws InvalidParameterException if $id is not a valid project ID or identifier or `include` is neither a string nor an array of strings and integers
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
@@ -115,10 +116,9 @@ final class Project extends AbstractApi
      */
     public function show($id, array $params = []): array
     {
-        $include = isset($params['include']) ? $this->getIncludeParam($params['include']) : null;
+        $include = isset($params['include']) ? $this->getIncludeParam($params['include']) : 'trackers,issue_categories,attachments,relations';
 
-        // a string is ignored, the defaults are sent instead
-        $params['include'] = is_array($include) ? implode(',', $include) : 'trackers,issue_categories,attachments,relations';
+        $params['include'] = is_array($include) ? implode(',', $include) : $include;
 
         $this->lastResponse = $this->getHttpClient()->request(HttpFactory::makeJsonRequest(
             'GET',
