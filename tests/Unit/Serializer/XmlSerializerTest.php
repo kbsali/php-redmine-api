@@ -480,6 +480,99 @@ final class XmlSerializerTest extends TestCase
                 </issue>
                 XML,
         ];
+        yield 'test with an ampersand in a list' => [
+            [
+                'issue' => [
+                    'tags' => ['a & b', 'AT&T', 'x &amp; y', '&#65;', 'kept'],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <tags type="array">
+                        <tags>a &amp; b</tags>
+                        <tags>AT&amp;T</tags>
+                        <tags>x &amp;amp; y</tags>
+                        <tags>&amp;#65;</tags>
+                        <tags>kept</tags>
+                    </tags>
+                </issue>
+                XML,
+        ];
+        yield 'test with an ampersand in a list of ids' => [
+            [
+                'project' => [
+                    'enabled_module_names' => ['a & b'],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <project>
+                    <enabled_module_names type="array">
+                        <enabled_module_names>a &amp; b</enabled_module_names>
+                    </enabled_module_names>
+                </project>
+                XML,
+        ];
+        yield 'test with an ampersand in uploads' => [
+            [
+                'issue' => [
+                    'uploads' => [
+                        ['token' => '1.a&b', 'filename' => 'a & b.txt'],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <uploads type="array">
+                        <upload>
+                            <token>1.a&amp;b</token>
+                            <filename>a &amp; b.txt</filename>
+                        </upload>
+                    </uploads>
+                </issue>
+                XML,
+        ];
+        yield 'test with an ampersand in custom fields' => [
+            [
+                'issue' => [
+                    'custom_fields' => [
+                        ['id' => 1, 'name' => 'a & b', 'value' => ['a & b', '&#65;']],
+                        ['id' => 2, 'value' => ['token' => '1.a&b']],
+                        ['id' => 3, 'value' => 'a & b'],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <custom_fields type="array">
+                        <custom_field name="a &amp; b" id="1" multiple="true">
+                            <value type="array">
+                                <value>a &amp; b</value>
+                                <value>&amp;#65;</value>
+                            </value>
+                        </custom_field>
+                        <custom_field id="2" multiple="true">
+                            <value>
+                                <token>1.a&amp;b</token>
+                            </value>
+                        </custom_field>
+                        <custom_field id="3">
+                            <value>a &amp; b</value>
+                        </custom_field>
+                    </custom_fields>
+                </issue>
+                XML,
+        ];
+        yield 'test with an ampersand and markup as root value' => [
+            ['issue' => 'a & b <c/> &#65;'],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>a &amp; b &lt;c/&gt; &amp;#65;</issue>
+                XML,
+        ];
     }
 
     /**
@@ -562,6 +655,50 @@ final class XmlSerializerTest extends TestCase
         yield 'boolean as root value' => [
             ['issue' => true],
             'Could not create XML from array: the value of the element "issue" must be a string, a number or null, bool given.',
+        ];
+        yield 'control character in a single value' => [
+            ['issue' => ['subject' => "a\x01b", 'description' => 'kept']],
+            'Could not create XML from array: the value of the element "subject" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'invalid UTF-8 in a single value' => [
+            ['issue' => ['subject' => "a\xffb"]],
+            'Could not create XML from array: the value of the element "subject" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in a list' => [
+            ['issue' => ['tags' => ['kept', "a\x01b"]]],
+            'Could not create XML from array: the value of the element "tags" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'invalid UTF-8 in a list' => [
+            ['issue' => ['tags' => ["a\xffb"]]],
+            'Could not create XML from array: the value of the element "tags" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in a list of ids' => [
+            ['project' => ['enabled_module_names' => ["a\x01b"]]],
+            'Could not create XML from array: the value of the element "enabled_module_names" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in uploads' => [
+            ['issue' => ['uploads' => [['filename' => "a\x01b"]]]],
+            'Could not create XML from array: the value of the element "filename" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in the value of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'value' => "a\x01b"]]]],
+            'Could not create XML from array: the value of the element "value" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in the values of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'value' => ["a\x01b"]]]]],
+            'Could not create XML from array: the value of the element "value" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in the token of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'value' => ['token' => "a\x01b"]]]]],
+            'Could not create XML from array: the value of the element "token" must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'control character in the name of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'name' => "a\x01b", 'value' => 'text']]]],
+            'Could not create XML from array: the attribute "name" of a custom field must be valid UTF-8 without characters that XML does not allow.',
+        ];
+        yield 'invalid UTF-8 as root value' => [
+            ['issue' => "a\xffb"],
+            'Could not create XML from array: the value of the element "issue" must be valid UTF-8 without characters that XML does not allow.',
         ];
     }
 

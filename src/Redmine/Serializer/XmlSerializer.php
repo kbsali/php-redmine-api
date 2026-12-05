@@ -155,17 +155,16 @@ final class XmlSerializer implements Stringable
      */
     private function createXmlElement(string $rootElementName, mixed $params): SimpleXMLElement
     {
-        $value = '';
+        $xml = new SimpleXMLElement('<?xml version="1.0"?><' . $rootElementName . '/>');
+
         if (! is_array($params)) {
-            $value = $this->toElementValue($rootElementName, $params) ?? '';
+            $this->setText($xml, $rootElementName, $this->toElementValue($rootElementName, $params));
+
+            return $xml;
         }
 
-        $xml = new SimpleXMLElement('<?xml version="1.0"?><' . $rootElementName . '>' . $value . '</' . $rootElementName . '>');
-
-        if (is_array($params)) {
-            foreach ($params as $k => $v) {
-                $this->addChildToXmlElement($xml, $k, $v);
-            }
+        foreach ($params as $k => $v) {
+            $this->addChildToXmlElement($xml, $k, $v);
         }
 
         return $xml;
@@ -194,25 +193,63 @@ final class XmlSerializer implements Stringable
                 $upload_item = $uploadsItem->addChild('upload', '');
                 foreach ($upload as $upload_k => $upload_v) {
                     $name = $this->toElementName($upload_k);
-                    $upload_item->addChild($name, $this->toElementValue($name, $upload_v));
+                    $this->addTextChild($upload_item, $name, $this->toElementValue($name, $upload_v));
                 }
             }
         } elseif (isset($specialParams[$k]) && is_array($v)) {
             $array = $xml->addChild($k, '');
             $array->addAttribute('type', 'array');
             foreach ($v as $id) {
-                $array->addChild($specialParams[$k], $this->toStringValue($specialParams[$k], $id));
+                $this->addTextChild($array, $specialParams[$k], $this->toStringValue($specialParams[$k], $id));
             }
         } elseif (is_array($v)) {
             $name = $this->toElementName($k);
             $array = $xml->addChild($name, '');
             $array->addAttribute('type', 'array');
             foreach ($v as $id) {
-                $array->addChild($name, $this->toElementValue($name, $id));
+                $this->addTextChild($array, $name, $this->toElementValue($name, $id));
             }
         } else {
-            $xml->$k = $v;
+            $xml->$k = is_string($v) ? $this->toXmlText(sprintf('the value of the element "%s"', $k), $v) : $v;
         }
+    }
+
+    /**
+     * Adds a child element whose text is escaped, unlike the value of `SimpleXMLElement::addChild()`.
+     *
+     * @throws SerializerException if $value is no valid UTF-8 or contains a character that XML does not allow
+     */
+    private function addTextChild(SimpleXMLElement $parent, string $name, ?string $value): void
+    {
+        $this->setText($parent->addChild($name), $name, $value);
+    }
+
+    /**
+     * @throws SerializerException if $value is no valid UTF-8 or contains a character that XML does not allow
+     */
+    private function setText(SimpleXMLElement $element, string $name, ?string $value): void
+    {
+        if (null !== $value) {
+            $element[0] = $this->toXmlText(sprintf('the value of the element "%s"', $name), $value);
+        }
+    }
+
+    /**
+     * @param string $subject the value in the message, e.g. `the value of the element "subject"`
+     *
+     * @throws SerializerException if $value is no valid UTF-8 or contains a character that XML does not allow
+     */
+    private function toXmlText(string $subject, string $value): string
+    {
+        // the characters of XML 1.0, see https://www.w3.org/TR/xml/#charsets
+        if (1 !== preg_match('/\A[\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]*\z/u', $value)) {
+            throw new SerializerException(sprintf(
+                'Could not create XML from array: %s must be valid UTF-8 without characters that XML does not allow.',
+                $subject,
+            ));
+        }
+
+        return $value;
     }
 
     /**
@@ -295,7 +332,7 @@ final class XmlSerializer implements Stringable
     private function toCustomFieldAttribute(string $name, mixed $value): string
     {
         if (is_string($value) || is_int($value) || is_float($value) || $value instanceof Stringable) {
-            return (string) $value;
+            return $this->toXmlText(sprintf('the attribute "%s" of a custom field', $name), (string) $value);
         }
 
         throw new SerializerException(sprintf(
@@ -336,16 +373,17 @@ final class XmlSerializer implements Stringable
                 $_values = $_field->addChild('value');
                 if (array_key_exists('token', $field['value'])) {
                     foreach ($field['value'] as $key => $val) {
-                        $_values->addChild($key, $val);
+                        $name = $this->toElementName($key);
+                        $this->addTextChild($_values, $name, $this->toStringValue($name, $val));
                     }
                 } else {
                     $_values->addAttribute('type', 'array');
                     foreach ($field['value'] as $val) {
-                        $_values->addChild('value', (string) $val);
+                        $this->addTextChild($_values, 'value', $this->toStringValue('value', $val));
                     }
                 }
             } else {
-                $_field->value = $field['value'];
+                $_field->value = is_string($field['value']) ? $this->toXmlText('the value of the element "value"', $field['value']) : $field['value'];
             }
         }
     }
