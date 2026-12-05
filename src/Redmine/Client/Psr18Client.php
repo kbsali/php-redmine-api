@@ -12,6 +12,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Redmine\Exception\ClientException;
+use Redmine\Http\ContentType;
 use Redmine\Http\HttpClient;
 use Redmine\Http\HttpFactory;
 use Redmine\Http\Request;
@@ -143,15 +144,10 @@ final class Psr18Client implements Client, HttpClient
         if ($contentType !== '') {
             $request = $request->withHeader('Content-Type', $contentType);
         } else {
-            // guess Content-Type from path
-            $urlPath = (string) parse_url($this->url . $path, PHP_URL_PATH);
+            $guessedContentType = ContentType::guessFromPath($this->url . $path, 'text/xml');
 
-            if ($this->isUploadCall($path)) {
-                $request = $request->withHeader('Content-Type', 'application/octet-stream');
-            } elseif (str_ends_with($urlPath, 'json')) {
-                $request = $request->withHeader('Content-Type', 'application/json');
-            } elseif (str_ends_with($urlPath, 'xml')) {
-                $request = $request->withHeader('Content-Type', 'text/xml');
+            if ($guessedContentType !== '') {
+                $request = $request->withHeader('Content-Type', $guessedContentType);
             }
         }
 

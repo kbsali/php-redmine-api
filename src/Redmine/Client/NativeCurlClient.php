@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Redmine\Client;
 
 use Redmine\Exception\ClientException;
+use Redmine\Http\ContentType;
 use Redmine\Http\HttpClient;
 use Redmine\Http\HttpFactory;
 use Redmine\Http\Request;
@@ -334,14 +335,10 @@ final class NativeCurlClient implements Client, HttpClient
         if ($contentType !== '') {
             $httpHeaders[] = 'Content-Type: ' . $contentType;
         } else {
-            $urlPath = (string) parse_url($this->url . $path, PHP_URL_PATH);
+            $guessedContentType = ContentType::guessFromPath($this->url . $path, 'text/xml');
 
-            if ($this->isUploadCall($path)) {
-                $httpHeaders[] = 'Content-Type: application/octet-stream';
-            } elseif (str_ends_with($urlPath, 'json')) {
-                $httpHeaders[] = 'Content-Type: application/json';
-            } elseif (str_ends_with($urlPath, 'xml')) {
-                $httpHeaders[] = 'Content-Type: text/xml';
+            if ($guessedContentType !== '') {
+                $httpHeaders[] = 'Content-Type: ' . $guessedContentType;
             }
         }
 
