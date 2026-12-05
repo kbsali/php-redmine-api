@@ -72,11 +72,4 @@ trait ClientApiTrait
     {
         @trigger_error('`' . self::class . '::enableFutureMode()` is deprecated since v3.1.0 and will be removed in v4.0.0, it does nothing since v3.0.0. Remove the call.', E_USER_DEPRECATED);
     }
-
-    private function isUploadCall(string $path): bool
-    {
-        $path = strtolower($path);
-
-        return (str_contains($path, '/uploads.json')) || (str_contains($path, '/uploads.xml'));
-    }
 }
