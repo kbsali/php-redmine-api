@@ -17,8 +17,37 @@ final class EnableFutureModeTest extends TestCase
 
         $api = $client->getApi('issue');
 
-        $client->enableFutureMode();
+        // @phpstan-ignore method.deprecated (the deprecated method is under test)
+        @$client->enableFutureMode();
 
         $this->assertSame($api, $client->getApi('issue'));
+    }
+
+    public function testEnableFutureModeTriggersDeprecationNotice(): void
+    {
+        $client = new NativeCurlClient('', '');
+
+        $messages = [];
+
+        set_error_handler(
+            function (int $errno, string $errstr) use (&$messages): bool {
+                $messages[] = $errstr;
+
+                return true;
+            },
+            E_USER_DEPRECATED,
+        );
+
+        try {
+            // @phpstan-ignore method.deprecated (the deprecated method is under test)
+            $client->enableFutureMode();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(
+            ['`Redmine\\Client\\NativeCurlClient::enableFutureMode()` is deprecated since v3.1.0 and will be removed in v4.0.0, it does nothing since v3.0.0. Remove the call.'],
+            $messages,
+        );
     }
 }

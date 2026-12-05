@@ -65,8 +65,13 @@ trait ClientApiTrait
 
     /**
      * Does nothing, the future mode is the only behaviour since v3.0.0.
+     *
+     * @deprecated v3.1.0 Remove the call, the method will be removed in v4.0.0.
      */
-    public function enableFutureMode(): void {}
+    public function enableFutureMode(): void
+    {
+        @trigger_error('`' . self::class . '::enableFutureMode()` is deprecated since v3.1.0 and will be removed in v4.0.0, it does nothing since v3.0.0. Remove the call.', E_USER_DEPRECATED);
+    }
 
     private function isUploadCall(string $path): bool
     {
