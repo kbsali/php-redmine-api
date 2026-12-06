@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Redmine\Api\ProjectFile` (`$client->getApi('project_file')`) lists the files of a project with `listByProject()` and adds an uploaded file to it with `create()`, see [Rest_Files](https://www.redmine.org/projects/redmine/wiki/Rest_Files) (#506).
+- `Redmine\Api\Journal` (`$client->getApi('journal')`) updates the notes of a journal with `update()`, see [#10171](https://www.redmine.org/issues/10171). Emptying the notes with `Param::Clear` deletes a journal that has no changes of attributes (#633).
 
 ### Changed
 

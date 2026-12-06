@@ -510,6 +510,22 @@ Array
 */
 ```
 
+#### Journal API
+
+Updates the notes of a journal (Redmine 5.0.0 or later), see [#10171](https://www.redmine.org/issues/10171). The journals of an issue are read with `include`.
+
+```php
+$issue = $client->getApi('issue')->show($issueId, ['include' => 'journals']);
+$journalId = $issue['issue']['journals'][0]['id'];
+
+$client->getApi('journal')->update($journalId, [
+    'notes' => 'The corrected notes',
+    'private_notes' => true, // optional
+]);
+```
+
+At least one of `notes` and `private_notes` is mandatory, `update()` returns `true`. Emptying the notes with `\Redmine\Api\Param::Clear` deletes a journal that has no changes of attributes, Redmine has no other way to delete a journal. A journal with changes keeps them and loses only its notes. The user needs the permission to edit the notes, otherwise Redmine answers with `403` and a `\Redmine\Exception\UnexpectedResponseException` is thrown.
+
 #### IssueCategory API
 
 ```php
