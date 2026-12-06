@@ -266,6 +266,7 @@ final class RetrieveDataTest extends TestCase
         yield 'XML path' => ['/issues.xml', 'application/xml'];
         yield 'JSON upload path' => ['/uploads.json', 'application/octet-stream'];
         yield 'XML upload path' => ['/uploads.xml', 'application/octet-stream'];
+        yield 'upload path in the query' => ['/issues.json?q=/uploads.json', 'application/json'];
         yield 'other path' => ['/issues', ''];
         yield 'query without path' => ['?q=1', ''];
         yield 'network path without path' => ['//issues.json', ''];
