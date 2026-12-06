@@ -35,6 +35,7 @@ trait ClientApiTrait
         'membership' => \Redmine\Api\Membership::class,
         'news' => \Redmine\Api\News::class,
         'project' => \Redmine\Api\Project::class,
+        'project_file' => \Redmine\Api\ProjectFile::class,
         'query' => \Redmine\Api\Query::class,
         'role' => \Redmine\Api\Role::class,
         'search' => \Redmine\Api\Search::class,
