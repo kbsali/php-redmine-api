@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/kbsali/php-redmine-api/compare/v3.0.0...v3.x)
 
+### Added
+
+- `Redmine\Api\ProjectFile` (`$client->getApi('project_file')`) lists the files of a project with `listByProject()` and adds an uploaded file to it with `create()`, see [Rest_Files](https://www.redmine.org/projects/redmine/wiki/Rest_Files) (#506).
+
 ### Changed
 
 - Behaviour-driven tests are run against Redmine 7.0.4, 6.1.7, 6.0.13, 5.1.12 (#615).
