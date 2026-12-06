@@ -331,6 +331,25 @@ $client->getApi('project')->unarchive($projectId);
 $client->getApi('project')->remove($projectId);
 ```
 
+#### Project Files API
+
+Lists and adds the files of a project (Redmine 3.4.0 or later), see [Rest_Files](https://www.redmine.org/projects/redmine/wiki/Rest_Files). Upload the content first, then pass the token of the upload.
+
+```php
+$client->getApi('project_file')->listByProject($projectId);
+
+$upload = json_decode($client->getApi('attachment')->upload(file_get_contents('example.png')), true);
+
+$client->getApi('project_file')->create($projectId, [
+    'token' => $upload['upload']['token'],
+    'filename' => 'example.png',
+    'description' => 'An example',
+    'version_id' => $versionId, // optional
+]);
+```
+
+The list is not paginated. `create()` returns `true`. Redmine answers with `404 Not Found`, and not with a validation error, if the token is missing, invalid or already used, so a `\Redmine\Exception\UnexpectedResponseException` with the status code 404 does not always mean that the project does not exist.
+
 #### User API
 
 ```php
