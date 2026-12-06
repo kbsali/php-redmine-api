@@ -32,6 +32,7 @@ trait ClientApiTrait
         'issue_priority' => \Redmine\Api\IssuePriority::class,
         'issue_relation' => \Redmine\Api\IssueRelation::class,
         'issue_status' => \Redmine\Api\IssueStatus::class,
+        'journal' => \Redmine\Api\Journal::class,
         'membership' => \Redmine\Api\Membership::class,
         'news' => \Redmine\Api\News::class,
         'project' => \Redmine\Api\Project::class,

@@ -692,6 +692,7 @@ final class NativeCurlClientTest extends TestCase
         yield ['issue_priority', \Redmine\Api\IssuePriority::class];
         yield ['issue_relation', \Redmine\Api\IssueRelation::class];
         yield ['issue_status', \Redmine\Api\IssueStatus::class];
+        yield ['journal', \Redmine\Api\Journal::class];
         yield ['membership', \Redmine\Api\Membership::class];
         yield ['news', \Redmine\Api\News::class];
         yield ['project', \Redmine\Api\Project::class];
@@ -728,7 +729,7 @@ final class NativeCurlClientTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`do_not_exist` is not a valid api. Possible apis are `attachment`, `group`, `custom_fields`, `issue`, `issue_category`, `issue_priority`, `issue_relation`, `issue_status`, `membership`, `news`, `project`, `project_file`, `query`, `role`, `search`, `time_entry`, `time_entry_activity`, `tracker`, `user`, `version`, `wiki`');
+        $this->expectExceptionMessage('`do_not_exist` is not a valid api. Possible apis are `attachment`, `group`, `custom_fields`, `issue`, `issue_category`, `issue_priority`, `issue_relation`, `issue_status`, `journal`, `membership`, `news`, `project`, `project_file`, `query`, `role`, `search`, `time_entry`, `time_entry_activity`, `tracker`, `user`, `version`, `wiki`');
 
         $client->getApi('do_not_exist');
     }
