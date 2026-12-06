@@ -19,14 +19,14 @@ final class ContentType
      */
     public static function guessFromPath(string $path, string $xmlType): string
     {
-        $lowerPath = strtolower($path);
+        $urlPath = (string) parse_url($path, PHP_URL_PATH);
 
-        // the whole string including the query is checked, see #629
-        if (str_contains($lowerPath, '/uploads.json') || str_contains($lowerPath, '/uploads.xml')) {
+        // only the path is checked, not the query, see #629
+        $lowerUrlPath = strtolower($urlPath);
+
+        if (str_ends_with($lowerUrlPath, '/uploads.json') || str_ends_with($lowerUrlPath, '/uploads.xml')) {
             return 'application/octet-stream';
         }
-
-        $urlPath = (string) parse_url($path, PHP_URL_PATH);
 
         if (str_ends_with($urlPath, 'json')) {
             return 'application/json';

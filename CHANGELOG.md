@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Redmine\Api\Project::show()` sends an `include` parameter given as a string, e.g. `['include' => 'enabled_modules']`, instead of ignoring it and sending its defaults `trackers,issue_categories,attachments,relations`. Callers that pass a string and rely on the defaults must add them to the string (#624).
 - `Redmine\Serializer\XmlSerializer::createFromArray()` sends strings with `&` unchanged in lists (e.g. `enabled_module_names`), `uploads`, multi-value custom fields. A bare `&` emptied the value there and a string like `&amp;` or `&#65;` was decoded. A root value like `['issue' => 'a & b']` is escaped too, it threw a `SerializerException` or was read as markup before. Callers that escaped `&` themselves in these places now send the escaped text (#600).
 - `Redmine\Serializer\XmlSerializer::createFromArray()` throws a `Redmine\Exception\SerializerException` for a string with invalid UTF-8 or a character that XML does not allow, e.g. `"\x01"`, instead of sending the value empty or without that character (#600).
+- The guessed `Content-Type` is `application/octet-stream` only for a request to the upload endpoint, i.e. a path ending with `/uploads.json` or `/uploads.xml`. Before, a request whose query contained one of them, e.g. `/issues.json?q=/uploads.json`, or whose path contained it in the middle got that type too. An explicitly given `Content-Type` is not affected (#629).
 
 ## [v3.0.0](https://github.com/kbsali/php-redmine-api/compare/v2.11.0...v3.0.0) - 2026-11-24
 

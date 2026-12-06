@@ -31,8 +31,13 @@ final class GuessFromPathTest extends TestCase
         yield 'upload as json' => ['/uploads.json', 'application/xml', 'application/octet-stream'];
         yield 'upload as xml' => ['/uploads.xml?filename=a.txt', 'text/xml', 'application/octet-stream'];
         yield 'upload in upper case' => ['/UPLOADS.JSON', 'application/xml', 'application/octet-stream'];
-        // the query is checked for an upload as well, see #629
-        yield 'upload in the query' => ['/issues.json?q=/uploads.json', 'application/xml', 'application/octet-stream'];
+        yield 'upload as full URL' => ['https://example.com/uploads.json', 'text/xml', 'application/octet-stream'];
+        // only the path counts, see #629
+        yield 'upload in the query' => ['/issues.json?q=/uploads.json', 'application/xml', 'application/json'];
+        yield 'upload xml in the query' => ['/issues.xml?q=/uploads.xml', 'text/xml', 'text/xml'];
+        yield 'upload in the middle of the path' => ['/projects/uploads.json-files/issues.json', 'application/xml', 'application/json'];
+        yield 'upload as the end of a file name' => ['/myuploads.json', 'application/xml', 'application/json'];
+        yield 'upload in the base URL' => ['https://example.com/uploads.json/issues.json', 'text/xml', 'application/json'];
         yield 'other suffix' => ['/issues.csv', 'application/xml', ''];
         yield 'suffix only in the query' => ['/issues?format=.json', 'application/xml', ''];
         yield 'no path part' => ['?q=1', 'application/xml', ''];
