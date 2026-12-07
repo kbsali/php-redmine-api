@@ -33,6 +33,7 @@ final class FeatureContext implements Context
     use IssuePriorityContextTrait;
     use IssueRelationContextTrait;
     use IssueStatusContextTrait;
+    use JournalContextTrait;
     use MembershipContextTrait;
     use ProjectContextTrait;
     use ProjectFileContextTrait;
