@@ -74,6 +74,7 @@ final class ProjectFile extends AbstractApi
      *                              - description: the description of the file
      *
      * @throws InvalidParameterException if $project is not a valid project ID or identifier, `token` is not a non-empty string or `version_id` is not a valid ID
+     * @throws \InvalidArgumentException if a parameter is `''`, `[]` or `false`, use `Param::Clear` to send an empty `description`
      * @throws MissingParameterException if `token` is missing
      * @throws SerializerException if $params contains values that cannot be sent
      * @throws UnexpectedResponseException if the Redmine server delivers an unexpected response
