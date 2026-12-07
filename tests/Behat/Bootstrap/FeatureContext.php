@@ -37,6 +37,7 @@ final class FeatureContext implements Context
     use MembershipContextTrait;
     use ProjectContextTrait;
     use ProjectFileContextTrait;
+    use RepositoryContextTrait;
     use RoleContextTrait;
     use TimeEntryActivityContextTrait;
     use TimeEntryContextTrait;

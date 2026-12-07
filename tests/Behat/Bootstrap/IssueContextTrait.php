@@ -75,6 +75,18 @@ trait IssueContextTrait
         );
     }
 
+    #[\Behat\Step\When('I show the issue with id :issueId including changesets')]
+    public function iShowTheIssueWithIdIncludingChangesets(string $issueId): void
+    {
+        /** @var Issue */
+        $api = $this->getNativeCurlClient()->getApi('issue');
+
+        $this->registerClientCall(
+            $api,
+            fn() => $api->show($this->toId($issueId), ['include' => 'changesets']),
+        );
+    }
+
     #[\Behat\Step\When('I add the user id :userId as a watcher to the issue with id :issueId')]
     public function iAddTheUserIdAsAWatcherToTheIssueWithId(string $userId, string $issueId): void
     {
