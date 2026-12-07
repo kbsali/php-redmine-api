@@ -508,6 +508,64 @@ Feature: Interacting with the REST API for issues
             | id                | 1                    |
             | name              | Redmine Admin        |
 
+    Scenario: Showing an issue with changesets
+        Given I have a "NativeCurlClient" client
+        And I have an issue status with the name "New"
+        And I have an issue priority with the name "Normal"
+        And I have a tracker with the name "Defect" and default status id "1"
+        And I create a project with name "Test Project" and identifier "test-project"
+        And I create an issue with the following data
+            | property          | value                |
+            | subject           | issue subject        |
+            | project           | Test Project         |
+            | tracker           | Defect               |
+            | priority          | Normal               |
+            | status            | New                  |
+        And I have a repository for the project with the id "1"
+        And I have a changeset for the issue with the id "1" with the following data
+            | property          | value                                    |
+            | revision          | 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b |
+            | comments          | Fix the subject, refs #1                 |
+            | committed_on      | 2026-12-07 10:00:00                      |
+        When I show the issue with id "1" including changesets
+        Then the response has the status code "200"
+        And the response has the content type "application/json"
+        And the returned data "issue" property has only the following properties
+            """
+            id
+            project
+            tracker
+            status
+            priority
+            author
+            subject
+            description
+            start_date
+            due_date
+            done_ratio
+            is_private
+            estimated_hours
+            total_estimated_hours
+            spent_hours
+            total_spent_hours
+            created_on
+            updated_on
+            closed_on
+            changesets
+            """
+        And the returned data "issue.changesets" property contains "1" items
+        And the returned data "issue.changesets.0" property has only the following properties
+            """
+            revision
+            comments
+            committed_on
+            """
+        And the returned data "issue.changesets.0" property contains the following data
+            | property          | value                                    |
+            | revision          | 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b |
+            | comments          | Fix the subject, refs #1                 |
+            | committed_on      | 2026-12-07T10:00:00Z                     |
+
     @error
     Scenario: Showing a not existing issue
         Given I have a "NativeCurlClient" client
