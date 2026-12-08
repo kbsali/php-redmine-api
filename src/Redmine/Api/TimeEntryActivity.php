@@ -25,7 +25,7 @@ final class TimeEntryActivity extends AbstractApi
     }
 
     /**
-     * @var null|array<string>
+     * @var null|array<int,string>
      */
     private ?array $timeEntryActivityNames = null;
 

@@ -348,7 +348,8 @@ final class XmlSerializer implements Stringable
      * @param SimpleXMLElement    $xml    XML Element the custom fields are attached to
      * @param array<array<mixed>> $fields array of fields to attach, each field needs name, id and value set
      *
-     * @throws SerializerException if an attribute of a field is not a string, a number or a stringable object
+     * @throws SerializerException if an attribute of a field is not a string, a number or a stringable object,
+     *                             or if a single value is not a scalar, null or a stringable object
      *
      * @see http://www.redmine.org/projects/redmine/wiki/Rest_api#Working-with-custom-fields
      */
@@ -383,7 +384,8 @@ final class XmlSerializer implements Stringable
                     }
                 }
             } else {
-                $_field->value = is_string($field['value']) ? $this->toXmlText('the value of the element "value"', $field['value']) : $field['value'];
+                // a missing value is sent as an empty value, like null
+                $_field->value = $this->toXmlText('the value of the element "value"', $this->toStringValue('value', $field['value'] ?? null));
             }
         }
     }

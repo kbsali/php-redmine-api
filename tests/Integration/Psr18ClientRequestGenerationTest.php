@@ -12,9 +12,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UriInterface;
 use Redmine\Client\Psr18Client;
 use Redmine\Http\HttpFactory;
 
@@ -36,7 +38,7 @@ final class Psr18ClientRequestGenerationTest extends TestCase
 
         /** @var ClientInterface&\PHPUnit\Framework\MockObject\MockObject */
         $httpClient = $this->createStub(ClientInterface::class);
-        $httpClient->method('sendRequest')->willReturnCallback(function ($request) use ($response, $expectedOutput): ResponseInterface {
+        $httpClient->method('sendRequest')->willReturnCallback(function (RequestInterface $request) use ($response, $expectedOutput): ResponseInterface {
             // Create a text representation of the HTTP request
             $content = $request->getBody()->__toString();
 
@@ -64,7 +66,7 @@ final class Psr18ClientRequestGenerationTest extends TestCase
         });
 
         $requestFactory = $this->createStub(RequestFactoryInterface::class);
-        $requestFactory->method('createRequest')->willReturnCallback(fn(string $method, $uri): \GuzzleHttp\Psr7\Request => new Request($method, $uri));
+        $requestFactory->method('createRequest')->willReturnCallback(fn(string $method, UriInterface|string $uri): \GuzzleHttp\Psr7\Request => new Request($method, $uri));
 
         $streamFactory = new class implements StreamFactoryInterface {
             public function createStream(string $content = ''): StreamInterface

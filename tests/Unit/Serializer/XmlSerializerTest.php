@@ -155,7 +155,7 @@ final class XmlSerializerTest extends TestCase
     }
 
     /**
-     * @param array<mixed> $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getNormalizedToEncodedData')]
     public function testCreateFromArrayEncodesToExpectedString(array $data, string $expected): void
@@ -566,6 +566,54 @@ final class XmlSerializerTest extends TestCase
                 </issue>
                 XML,
         ];
+        yield 'test with scalar, null, stringable and missing single values in custom fields' => [
+            [
+                'issue' => [
+                    'custom_fields' => [
+                        ['id' => 1, 'value' => true],
+                        ['id' => 2, 'value' => false],
+                        ['id' => 3, 'value' => 1.5],
+                        ['id' => 4, 'value' => null],
+                        ['id' => 5, 'value' => new class implements \Stringable {
+                            public function __toString(): string
+                            {
+                                return 'a & b';
+                            }
+                        }],
+                        ['id' => 6, 'value' => new \SimpleXMLElement('<text>xml text</text>')],
+                        ['id' => 7],
+                    ],
+                ],
+            ],
+            <<< XML
+                <?xml version="1.0"?>
+                <issue>
+                    <custom_fields type="array">
+                        <custom_field id="1">
+                            <value>1</value>
+                        </custom_field>
+                        <custom_field id="2">
+                            <value></value>
+                        </custom_field>
+                        <custom_field id="3">
+                            <value>1.5</value>
+                        </custom_field>
+                        <custom_field id="4">
+                            <value></value>
+                        </custom_field>
+                        <custom_field id="5">
+                            <value>a &amp; b</value>
+                        </custom_field>
+                        <custom_field id="6">
+                            <value>xml text</value>
+                        </custom_field>
+                        <custom_field id="7">
+                            <value></value>
+                        </custom_field>
+                    </custom_fields>
+                </issue>
+                XML,
+        ];
         yield 'test with an ampersand and markup as root value' => [
             ['issue' => 'a & b <c/> &#65;'],
             <<< XML
@@ -576,7 +624,7 @@ final class XmlSerializerTest extends TestCase
     }
 
     /**
-     * @param array<mixed> $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getNotRepresentableData')]
     public function testCreateFromArrayWithNotRepresentableDataThrowsException(array $data, string $expectedMessage): void
@@ -644,6 +692,10 @@ final class XmlSerializerTest extends TestCase
             ['issue' => ['custom_fields' => [['id' => new \stdClass(), 'value' => 'text']]]],
             'Could not create XML from array: the attribute "id" of a custom field must be a string, a number or a stringable object, stdClass given.',
         ];
+        yield 'object as single value of a custom field' => [
+            ['issue' => ['custom_fields' => [['id' => 5, 'value' => new \stdClass()]]]],
+            'Could not create XML from array: the value of the element "value" must be convertible to a string, stdClass given.',
+        ];
         yield 'array in a list of ids' => [
             ['issue' => ['watcher_user_ids' => [[5]]]],
             'Could not create XML from array: the value of the element "watcher_user_id" must be convertible to a string, array given.',
@@ -704,7 +756,7 @@ final class XmlSerializerTest extends TestCase
 
     /**
      * @param array<string> $expectedMessages
-     * @param array<mixed>  $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getInvalidSerializedData')]
     public function testCreateFromArrayWithInvalidDataThrowsException(array $expectedMessages, array $data): void

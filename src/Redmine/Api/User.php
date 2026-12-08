@@ -65,6 +65,8 @@ final class User extends AbstractApi
     /**
      * Returns an array of all users with id/login pairs.
      *
+     * @throws UnexpectedResponseException if the response is invalid, the list is no array or a user lacks an integer id or a string login
+     *
      * @return array<int,string> list of users (id => login)
      */
     final public function listLogins(): array
@@ -84,16 +86,13 @@ final class User extends AbstractApi
                 'offset' => $offset,
             ]);
 
-            $listCount = 0;
             $offset += $limit;
 
-            if (array_key_exists('users', $list)) {
-                $listCount = count($list['users']);
+            // throws on a malformed list, so a list found here is an array
+            $pageLogins = $this->getNamesFromList($list, 'users', 'login');
+            $listCount = isset($list['users']) && is_array($list['users']) ? count($list['users']) : 0;
 
-                foreach ($list['users'] as $user) {
-                    $logins[(int) $user['id']] = (string) $user['login'];
-                }
-            }
+            $logins = array_replace($logins, $pageLogins);
         } while ($listCount === $limit);
 
         $this->userLogins = $logins;

@@ -75,6 +75,64 @@ final class ListLoginsTest extends TestCase
         ];
     }
 
+    #[DataProvider('getMalformedListData')]
+    public function testListLoginsWithMalformedListThrowsException(string $response): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'GET',
+                '/users.json?limit=100&offset=0',
+                'application/json',
+                '',
+                200,
+                'application/json',
+                $response,
+            ],
+        );
+
+        // Create the object under test
+        $api = User::fromHttpClient($client);
+
+        $this->expectException(UnexpectedResponseException::class);
+
+        $api->listLogins();
+    }
+
+    /**
+     * @return \Iterator<string, array{string}>
+     */
+    public static function getMalformedListData(): \Iterator
+    {
+        yield 'users is no list' => ['{"users": "text"}'];
+        yield 'user is no array' => ['{"users": [5]}'];
+        yield 'user without id' => ['{"users": [{"login": "username"}]}'];
+        yield 'user without login' => ['{"users": [{"id": 5}]}'];
+        yield 'id as string' => ['{"users": [{"id": "5", "login": "username"}]}'];
+        yield 'login as integer' => ['{"users": [{"id": 5, "login": 7}]}'];
+    }
+
+    public function testListLoginsWithoutUsersReturnsEmptyArray(): void
+    {
+        $client = AssertingHttpClient::create(
+            $this,
+            [
+                'GET',
+                '/users.json?limit=100&offset=0',
+                'application/json',
+                '',
+                200,
+                'application/json',
+                '{"total_count": 0}',
+            ],
+        );
+
+        // Create the object under test
+        $api = User::fromHttpClient($client);
+
+        $this->assertSame([], $api->listLogins());
+    }
+
     public function testListLoginsWithALotOfUsersHandlesPagination(): void
     {
         $assertData = [];
