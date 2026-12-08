@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/kbsali/php-redmine-api/compare/v3.1.0...v3.x)
 
+### Fixed
+
+- Malformed response data and custom field values no longer end in PHP warnings, a `TypeError` or a wrong return value (#640):
+    - `Redmine\Api\User::listLogins()` throws a `Redmine\Exception\UnexpectedResponseException` if the list of users is no array or a user lacks an integer `id` or a string `login`, as the `listNames()` methods do. An `id` given as a string is no longer cast to an integer.
+    - `Redmine\Serializer\XmlSerializer::createFromArray()` converts a stringable object as the single value of a custom field to a string and throws a `SerializerException` for other objects instead of a `TypeError`. A custom field without a `value` is sent with an empty value, as with `null`, without a PHP warning.
+
 ## [v3.1.0](https://github.com/kbsali/php-redmine-api/compare/v3.0.0...v3.1.0) - 2026-12-08
 
 ### Added

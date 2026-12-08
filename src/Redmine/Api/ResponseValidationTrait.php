@@ -58,12 +58,13 @@ trait ResponseValidationTrait
      *
      * @param array<mixed> $list the response of a list method
      * @param string $key the key of the list in the response, e.g. `groups`
+     * @param string $nameKey the key of the name in an entry, e.g. `login` for users
      *
      * @throws UnexpectedResponseException if the list is no array or an entry lacks an integer id or a string name
      *
      * @return array<int,string> an empty array if the response has no list
      */
-    private function getNamesFromList(array $list, string $key): array
+    private function getNamesFromList(array $list, string $key, string $nameKey = 'name'): array
     {
         if (! array_key_exists($key, $list)) {
             return [];
@@ -76,11 +77,11 @@ trait ResponseValidationTrait
         $names = [];
 
         foreach ($list[$key] as $entry) {
-            if (! is_array($entry) || ! isset($entry['id'], $entry['name']) || ! is_int($entry['id']) || ! is_string($entry['name'])) {
+            if (! is_array($entry) || ! isset($entry['id'], $entry[$nameKey]) || ! is_int($entry['id']) || ! is_string($entry[$nameKey])) {
                 throw UnexpectedResponseException::create($this->lastResponse);
             }
 
-            $names[$entry['id']] = $entry['name'];
+            $names[$entry['id']] = $entry[$nameKey];
         }
 
         return $names;
