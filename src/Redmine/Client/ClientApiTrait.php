@@ -60,7 +60,9 @@ trait ClientApiTrait
             return $this->apiInstances[$name];
         }
         $class = $this->apiClassnames[$name];
-        $this->apiInstances[$name] = $class::fromHttpClient($this);
+        /** @var AbstractApi $api every class in $apiClassnames is an API class with fromHttpClient() */
+        $api = $class::fromHttpClient($this);
+        $this->apiInstances[$name] = $api;
 
         return $this->apiInstances[$name];
     }

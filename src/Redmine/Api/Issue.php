@@ -360,7 +360,7 @@ final class Issue extends AbstractApi
             $params['category_id'] = $this->lookupId(
                 'category',
                 $params['category'],
-                $issueCategoryApi->listNamesByProject($params['project_id']),
+                $issueCategoryApi->listNamesByProject((string) Identifier::forProject($params['project_id'])),
             );
             unset($params['category']);
 
