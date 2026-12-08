@@ -155,7 +155,7 @@ final class XmlSerializerTest extends TestCase
     }
 
     /**
-     * @param array<mixed> $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getNormalizedToEncodedData')]
     public function testCreateFromArrayEncodesToExpectedString(array $data, string $expected): void
@@ -576,7 +576,7 @@ final class XmlSerializerTest extends TestCase
     }
 
     /**
-     * @param array<mixed> $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getNotRepresentableData')]
     public function testCreateFromArrayWithNotRepresentableDataThrowsException(array $data, string $expectedMessage): void
@@ -704,7 +704,7 @@ final class XmlSerializerTest extends TestCase
 
     /**
      * @param array<string> $expectedMessages
-     * @param array<mixed>  $data
+     * @param array<string, mixed> $data
      */
     #[DataProvider('getInvalidSerializedData')]
     public function testCreateFromArrayWithInvalidDataThrowsException(array $expectedMessages, array $data): void
