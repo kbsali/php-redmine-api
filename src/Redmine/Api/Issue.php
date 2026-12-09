@@ -278,6 +278,8 @@ final class Issue extends AbstractApi
      * @param bool                   $privateNote
      *
      * @throws InvalidParameterException if $id is not a valid ID
+     *
+     * @SuppressWarnings("PHPMD.BooleanArgumentFlag") the flag is part of the public API, splitting the method would break its callers
      */
     public function addNoteToIssue($id, $note, $privateNote = false): string
     {

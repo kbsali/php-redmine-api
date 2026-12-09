@@ -71,6 +71,8 @@ trait ClientApiTrait
      * Does nothing, the future mode is the only behaviour since v3.0.0.
      *
      * @deprecated v3.1.0 Remove the call, the method will be removed in v4.0.0.
+     *
+     * @SuppressWarnings("PHPMD.ErrorControlOperator") the @ hides the deprecation unless the caller asks for E_USER_DEPRECATED, the usual way to deprecate
      */
     public function enableFutureMode(): void
     {

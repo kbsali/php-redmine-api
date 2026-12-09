@@ -17,10 +17,6 @@
         <!-- Not wanted: the library creates its objects through static named constructors by design,
              e.g. Identifier::forProject(), HttpFactory::makeJsonRequest() or User::fromHttpClient(). -->
         <exclude name="StaticAccess"/>
-        <!-- Not yet: 1 finding. -->
-        <exclude name="BooleanArgumentFlag"/>
-        <!-- Not yet: 1 finding. -->
-        <exclude name="ErrorControlOperator"/>
     </rule>
     <rule ref="rulesets/cleancode.xml/MissingImport">
         <properties>
