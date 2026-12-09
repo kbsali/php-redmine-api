@@ -20,15 +20,15 @@ final class UnexpectedResponseException extends RuntimeException implements Redm
 
     public static function create(Response $response, ?Throwable $prev = null): self
     {
-        $e = new self(
+        $exception = new self(
             'The Redmine server replied with an unexpected response.',
             ($prev instanceof \Throwable) ? $prev->getCode() : 1,
             $prev,
         );
 
-        $e->response = $response;
+        $exception->response = $response;
 
-        return $e;
+        return $exception;
     }
 
     public function getResponse(): ?Response

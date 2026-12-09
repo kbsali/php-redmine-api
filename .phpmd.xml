@@ -79,12 +79,17 @@
 
     <rule ref="rulesets/naming.xml">
         <exclude name="LongVariable"/>
-        <!-- Not yet: 4 findings. -->
         <exclude name="ShortVariable"/>
     </rule>
     <rule ref="rulesets/naming.xml/LongVariable">
         <properties>
             <property name="maximum" value="23"/>
+        </properties>
+    </rule>
+    <rule ref="rulesets/naming.xml/ShortVariable">
+        <properties>
+            <!-- $id is the parameter name of many public methods, renaming it breaks named arguments -->
+            <property name="exceptions" value="id"/>
         </properties>
     </rule>
 
