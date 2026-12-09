@@ -6,13 +6,14 @@
 
 All PHP commands run inside Docker containers. Check `docker-compose.yml` for the service names. On `v3.x` (default) and `v2.x` the `php` and `behat` services both run PHP 8.2.
 
-The `behat` container intentionally runs on PHP 8.2 (the lowest supported version). In CI, Behat, PHPStan and code style run on PHP 8.2 as well.
+The `behat` container intentionally runs on PHP 8.2 (the lowest supported version). In CI, Behat, PHPStan, PHPMD and code style run on PHP 8.2 as well.
 
 | Command | Container | Invocation |
 |---------|-----------|------------|
 | PHPUnit | `php` | `docker compose run --rm php composer run phpunit` |
 | Code style | `php` | `docker compose run --rm php composer run codestyle -- --dry-run --diff` |
 | PHPStan | `php` | `docker compose run --rm php composer run phpstan` |
+| PHPMD | `php` | `docker compose run --rm php composer run phpmd` |
 | Behat | `behat` | `docker compose run --rm behat composer run bdt` |
 
 Start the containers: `docker compose up -d`
@@ -39,6 +40,6 @@ When you notice a possible refactoring while doing other work, post it directly 
 - **Strict BC promise** – on `v2.x` no breaking changes; new exceptions only behind the per-client future mode gate (enabled via `$client->enableFutureMode()`). On `v3.x` the future mode is the only behaviour: there is no gate anymore, `enableFutureMode()` does nothing and the `FutureMode` test fixture is removed
 - **v3.x removes deprecated API** – on `v3.x` only what v2.11 has deprecated is removed (see the deprecation gate in #539); everything else still follows the BC promise. Each removal is its own pull request with a changelog entry.
 - **One unit test file per API method** – tests live in `tests/Unit/Api/<Api>/<Method>Test.php` (e.g. `Issue/UpdateTest.php`). Add to the existing file instead of creating a topic file; the maintainers merge topic files into the method files.
-- **QA before committing** – PHPUnit + code style + PHPStan + Rector + Behat must pass, on PHP 8.2 (the lowest supported version). Run Rector with `docker compose run --rm php composer run rector -- --dry-run`. Mention the PHP versions used in the PR's QA section.
+- **QA before committing** – PHPUnit + code style + PHPStan + PHPMD + Rector + Behat must pass, on PHP 8.2 (the lowest supported version). Run Rector with `docker compose run --rm php composer run rector -- --dry-run`. Mention the PHP versions used in the PR's QA section.
 - **No co-author/attribution lines** – commit messages and PR descriptions contain no `Co-Authored-By:` trailers, no session links and no "Generated with" notes.
 - **English on GitHub** – issue comments, PR titles, PR descriptions and review comments on GitHub are always written in English.
