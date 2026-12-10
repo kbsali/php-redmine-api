@@ -219,9 +219,9 @@ final class NativeCurlClient implements Client, HttpClient
         $curlErrorNumber = curl_errno($curl);
 
         if (CURLE_OK !== $curlErrorNumber) {
-            $e = new ClientException(curl_error($curl), $curlErrorNumber);
+            $exception = new ClientException(curl_error($curl), $curlErrorNumber);
 
-            throw $e;
+            throw $exception;
         }
 
         $this->lastResponseBody = is_string($response) ? $response : '';

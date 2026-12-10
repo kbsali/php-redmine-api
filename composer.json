@@ -35,6 +35,7 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "guzzlehttp/psr7": "^2.8 || ^3.0",
         "php-mock/php-mock-phpunit": "^2.15",
+        "phpmd/phpmd": "^3.0",
         "phpstan/phpstan": "^2.3.2",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpunit/phpunit": "^11.5 || ^12.5 || ^13.0",
@@ -64,6 +65,7 @@
         "behat": "behat --config tests/Behat/behat.php",
         "codestyle": "php-cs-fixer fix",
         "coverage": "phpunit -c tests/phpunit-coverage.dist.xml --coverage-html=\".phpunit.cache/code-coverage\"",
+        "phpmd": "phpmd analyze",
         "phpstan": "phpstan analyze --memory-limit 512M --configuration .phpstan.neon",
         "phpunit": "phpunit -c phpunit.dist.xml",
         "rectify": [
@@ -73,6 +75,7 @@
         "rector": "rector -c .rector.php",
         "test": [
             "@phpstan",
+            "@phpmd",
             "@phpunit",
             "@rector --dry-run",
             "@codestyle --dry-run --diff"

@@ -171,9 +171,9 @@ final class XmlSerializer implements Stringable
     }
 
     /**
-     * @param mixed $v
+     * @param mixed $value
      */
-    private function addChildToXmlElement(SimpleXMLElement $xml, int|string $k, $v): void
+    private function addChildToXmlElement(SimpleXMLElement $xml, int|string $key, $value): void
     {
         $specialParams = [
             'enabled_module_names' => 'enabled_module_names',
@@ -184,33 +184,33 @@ final class XmlSerializer implements Stringable
             'watcher_user_ids' => 'watcher_user_id',
         ];
 
-        if ('custom_fields' === $k && is_array($v)) {
-            $this->attachCustomFieldXML($xml, $this->toListOfArrays('custom_fields', $v), 'custom_fields', 'custom_field');
-        } elseif ('uploads' === $k && is_array($v)) {
+        if ('custom_fields' === $key && is_array($value)) {
+            $this->attachCustomFieldXML($xml, $this->toListOfArrays('custom_fields', $value), 'custom_fields', 'custom_field');
+        } elseif ('uploads' === $key && is_array($value)) {
             $uploadsItem = $xml->addChild('uploads', '');
             $uploadsItem->addAttribute('type', 'array');
-            foreach ($this->toListOfArrays('uploads', $v) as $upload) {
+            foreach ($this->toListOfArrays('uploads', $value) as $upload) {
                 $upload_item = $uploadsItem->addChild('upload', '');
                 foreach ($upload as $upload_k => $upload_v) {
                     $name = $this->toElementName($upload_k);
                     $this->addTextChild($upload_item, $name, $this->toElementValue($name, $upload_v));
                 }
             }
-        } elseif (isset($specialParams[$k]) && is_array($v)) {
-            $array = $xml->addChild($k, '');
+        } elseif (isset($specialParams[$key]) && is_array($value)) {
+            $array = $xml->addChild($key, '');
             $array->addAttribute('type', 'array');
-            foreach ($v as $id) {
-                $this->addTextChild($array, $specialParams[$k], $this->toStringValue($specialParams[$k], $id));
+            foreach ($value as $id) {
+                $this->addTextChild($array, $specialParams[$key], $this->toStringValue($specialParams[$key], $id));
             }
-        } elseif (is_array($v)) {
-            $name = $this->toElementName($k);
+        } elseif (is_array($value)) {
+            $name = $this->toElementName($key);
             $array = $xml->addChild($name, '');
             $array->addAttribute('type', 'array');
-            foreach ($v as $id) {
+            foreach ($value as $id) {
                 $this->addTextChild($array, $name, $this->toElementValue($name, $id));
             }
         } else {
-            $xml->$k = is_string($v) ? $this->toXmlText(sprintf('the value of the element "%s"', $k), $v) : $v;
+            $xml->$key = is_string($value) ? $this->toXmlText(sprintf('the value of the element "%s"', $key), $value) : $value;
         }
     }
 
